@@ -1,10 +1,18 @@
 ---
-updated: 2026-11-18
+updated: 2026-12-02
 ---
 
 # ちがログ 進捗メモ
 
 > 役割: セッション完了ログ / 簡易 changelog（内部メモ、サイト非公開）。各セッション末に最新の完了項目を追記する（CLAUDE.md「トークン節約」参照）。
+
+## 完了済み（2026-12-02）
+
+### 同期・依存更新PRの取り込みと手元チェックの修正
+
+- ローカル main を71コミット早送り（データ更新のみ）。dependabot #232（setup-ruby、タグとSHAの一致を確認）・#233（prettier・terser）・#234（wrangler、Worker テスト5件と dry-run を確認）を squash マージ。
+- `npm audit fix`（cross-spawn・ws、ロックファイルのみ）。手元の ESLint が `vendor/bundle` を拾う問題と、CRLF で Prettier が警告する問題（`.prettierrc.json` の `endOfLine: auto`）を修正。frontend-ci の PR 対象にワークフロー自身を追加。
+- **残**: warning-worker の `npm audit` high 3件（wrangler → miniflare → ws。開発ツールのみで Worker 本体に含まれず、上流の更新待ち）。`mooninfo_2027.json` の配置（12月中旬以降）。
 
 ## 完了済み（2026-11-18）
 

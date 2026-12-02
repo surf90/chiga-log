@@ -63,6 +63,7 @@ module.exports = [
     // (site-config.js は Liquid を含みJSとしてパースできない)
     ignores: [
       "_site/**",
+      "vendor/**",
       "assets/js/*.min.js",
       "assets/js/site-config.js",
       "assets/vendor/**",
