@@ -199,6 +199,11 @@ font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
   上書きする。上書きしないとアイコンと文言が左右に割れる。
 - CSP は `img-src 'self' data:` のため data URI の mask は通る。外部アイコンフォントは追加しない（三原則2）。
 
+### この先1週間の満潮・干潮（`.tide-week`）
+
+- タイドグラフの下の `<details>`（既定は閉じる）。明日から最大7日分を `tide_widget.json` の `week` から並べる。`summary` は `.toggle-btn` の見た目。
+- 各日は日付(曜日)・潮回り（`week_types`）・「満」「干」の時刻（潮位は載せない）。色は `.tide-high` / `.tide-low`。データが無ければ欄ごと隠す。
+
 ### 潮汐の満潮・干潮チップ（`.tide-chips` / `.tide-chip`）
 
 - 時刻と潮位の対ごとに小さなピルへ分ける。読点区切りで1行に詰めると等幅でも縦に揃わず、

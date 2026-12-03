@@ -1368,6 +1368,30 @@ p.note strong a {
   color: #ce4844;
   font-weight: bold;
 }
+/* この先1週間の満潮・干潮（折りたたみ） */
+.tide-week > summary {
+  display: block;
+  text-align: center;
+  list-style: none;
+}
+.tide-week > summary::-webkit-details-marker {
+  display: none;
+}
+.tide-week > summary::after {
+  content: " ▼";
+}
+.tide-week[open] > summary::after {
+  content: " ▲";
+}
+.tide-week-type {
+  display: block;
+  color: var(--text-main);
+  font-weight: 700;
+}
+.tide-week dd {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  white-space: pre-wrap;
+}
 .tide-error {
   color: var(--warning-border);
   font-size: 0.9rem;
