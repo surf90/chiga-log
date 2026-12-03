@@ -928,6 +928,7 @@ PR #154 マージ後に本番状態を監査し、残っていた不具合・弱
 - **対応**: `drawTideChart` / `drawWaveCombinedChart` の DPR 補正を撤去し、PR #96 以前の `canvas.width = CHART_TOTAL_PX; canvas.height = 160/200;` に戻した。HiDPI でのぼやけは諦め、文字サイズ復旧を優先。
 
 **関連ファイル**
+
 - `assets/js/app.js` / `app.min.js`
 
 ---
@@ -943,6 +944,7 @@ PR #154 マージ後に本番状態を監査し、残っていた不具合・弱
 - **R6 テスト拡張**: `tests/test_common.py` / `test_fetch_openmeteo.py` / `test_dl_wave_guid.py` 新規。8 → 35 件。
 
 **関連ファイル**
+
 - `site.webmanifest`, `assets/icons/icon-{192,512,maskable-192,maskable-512}.png`, `ogp.png`
 - `index.html`, `assets/css/style.css` / `style.min.css`
 - `scripts/_common.py`, `scripts/fetch_openmeteo.py`
@@ -962,6 +964,7 @@ PR #154 マージ後に本番状態を監査し、残っていた不具合・弱
 - **C2 dl_wave-guid.py**: shift_jis fallback はそのまま温存（CSV エンコーディング保険として残置）。
 
 **関連ファイル**
+
 - `scripts/_common.py`, `scripts/fetch_openmeteo.py`
 - `.github/workflows/test.yml`, `update-tide-data.yml`
 - `assets/js/app.js` / `app.min.js`, `assets/css/style.css` / `style.min.css`
@@ -979,6 +982,7 @@ PR #154 マージ後に本番状態を監査し、残っていた不具合・弱
 - ⚠️ **副作用**: D1（canvas DPR 補正）がスマホでフォント半減を引き起こし、PR #99 で撤回。
 
 **関連ファイル**
+
 - `index.html`, `sw.js`, `assets/js/sw-register.js`, `robots.txt`
 - `assets/js/app.js` / `app.min.js`, `assets/css/style.css` / `style.min.css`
 
@@ -1196,3 +1200,21 @@ PR #154 マージ後に本番状態を監査し、残っていた不具合・弱
 2. 12月中旬（2026年版の公開実績 12/11 が目安）に NASA SVS で 2027年版の公開を確認し、`data/mooninfo_2027.json` を README 手順で配置（1/1 までに必須）
 3. 任意: サイト名表示を強めるなら独自ドメイン化を検討
 4. 対応不要: Dependabot #57（joi）は main の lockfile で 18.2.9 に更新済み。次回スキャンで自動クローズ見込み（残る場合は手動で dismiss）
+
+## 完了済み（2026-12-03）検索データの確認と1週間の潮汐一覧
+
+**検索の実測（Search Console、2026-08-31〜11-30）**: クリック82・表示2,567・CTR 3.2%・平均順位7.9、モバイル約9割。表示された検索語を手で集計すると「茅ヶ崎の波」系はCTR約6%、「潮見表・潮回り・潮位」系は約0.4%（約270表示で1クリック）。「明日の…波」「海天気」系はクリック0。警報・注意報・津波・風を含む語は表示1回。解析タグが無いため、訪問後の離脱は未検証。
+
+**判断**: 画面の大きな作り替えはしない。弱点は潮の検索で結果一覧から選ばれないことと見て、説明文を波の高さ・潮見表を先頭にした形へ変更（警報・注意報は末尾に残す）。日付選択欄は作らず、折りたたみの一覧にした。
+
+**実装（PR #243）**: 「この先1週間の満潮・干潮」（潮回り付き）。`tide_widget.json` の `week`・`week_types`。API・cron は増やしていない。公開後に `update-daily-data.yml` を手動実行し、公開ページで7日分の表示を確認。ダークモードの目視は未確認（CI の pa11y は成功）。
+
+**Bing Webmaster Tools**: `https://surf90.github.io/chiga-log/` の所有権を確認済み（`index.html` の `msvalidate.01` は消さない）。
+
+**次にやること**
+
+1. 2026年12月末ごろ: 潮の検索のCTR（基準 約0.4%）と波の検索のCTR（基準 約6%）を比べる。名前（ちがログ・チガログ）での検索も確認（説明文から別表記を外したため）。Google が説明文を差し替える場合あり
+2. 同じ時期に Bing の検索データを確認。サイトマップは未送信
+3. 任意: Search Console の URL 検査で「インデックス登録をリクエスト」
+4. 検索結果のサイト名が「GitHub」と表示される（独自ドメイン化は任意の検討事項）
+5. 年末: 一覧は翌年の潮汐データが未取得の日を載せない。12/21以降に `tide_data.json` へ2027年分が入ったか確認
