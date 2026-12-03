@@ -8,6 +8,12 @@ updated: 2026-12-03
 
 ## 完了済み（2026-12-03）
 
+### 改善後の再点検（午後）
+
+- **点検**: main の CI・Pages 配信は成功、公開サイトの主要ファイルは 200・コンソールログなし、警報BFF 正常、root の `npm audit` 0件、Dependabot アラート 0。
+- **対応**: dependabot #237（eslint）・#238（setup-ruby）・#239（Worker 開発依存）を squash マージ。波浪ガイダンス（定時実行が 12-02 11:02 JST 以降なし）・日次・予報を手動実行し、13:19 JST 更新分の配信を確認。
+- **cron 遅延対策**: `scheduler-worker/`（Cloudflare Cron Trigger → `workflow_dispatch`）を作成。デプロイと `GH_DISPATCH_TOKEN` 登録を実施し、13:30 JST の Cron で Open-Meteo 取得の起動・成功を確認。トークンの期限（発行時の設定）切れ前に更新が必要。他4本の定時起動は未確認。コードはブランチ `feat/scheduler-worker` の PR。
+
 ### 配信元・連携先の点検と追従
 
 - **点検**: 気象庁（VPWS50・予報・アメダス・津波・波浪ガイダンス・潮汐表 2027年版）、警報BFF、サイト内の外部リンクは正常応答。Dependabot の未解決アラート 0。

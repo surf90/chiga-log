@@ -1,0 +1,21 @@
+{
+  "name": "chiga-log-scheduler",
+  "main": "src/index.js",
+  "compatibility_date": "2026-07-14",
+  // 公開URLは持たない（定時起動のみ）。
+  "workers_dev": false,
+  "preview_urls": false,
+  // Cron Trigger は1件だけ使う（UTC）。どのワークフローを起動するかは src/index.js が時刻で決める。
+  "triggers": {
+    "crons": ["0,5,30,35,45,55 * * * *"],
+  },
+  "vars": {
+    "REPO": "surf90/chiga-log",
+    "REF": "main",
+  },
+  // トークンはここに書かない。`wrangler secret put GH_DISPATCH_TOKEN` で登録する。
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+  },
+}
