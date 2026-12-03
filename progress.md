@@ -919,6 +919,71 @@ PR #154 マージ後に本番状態を監査し、残っていた不具合・弱
 
 ---
 
+## 完了済み（2026-06-07）
+
+### スマホ チャート文字サイズ復旧 (PR #99 → main マージ)
+
+- **背景**: PR #96 の D1（canvas DPR 補正）により、スマホで潮汐・波グラフの軸ラベルが実質半分のサイズに縮小される不具合。
+- **原因**: Chart.js v3+ は `responsive: false` モードで初期 `ctx.scale(dpr, dpr)` を保持せず、描画ごとに `setTransform()` でリセット。内部解像度 `1344×dpr` がそのまま座標系として使われ、CSS px 縮小でフォントが半分表示。PC (DPR=1) では無影響、スマホ (DPR=2/3) でのみ発生。
+- **対応**: `drawTideChart` / `drawWaveCombinedChart` の DPR 補正を撤去し、PR #96 以前の `canvas.width = CHART_TOTAL_PX; canvas.height = 160/200;` に戻した。HiDPI でのぼやけは諦め、文字サイズ復旧を優先。
+
+**関連ファイル**
+- `assets/js/app.js` / `app.min.js`
+
+---
+
+## 完了済み（2026-06-07）
+
+### 再点検 Phase B + C 実装 (PR #98 → main マージ)
+
+- **P1 webmanifest アイコン拡充**: `site.webmanifest` に 192/512 PNG + maskable 192/512 を追加。`apple-touch-icon.png` から Pillow LANCZOS で生成。`scope` / `lang` 追記。
+- **P2 OGP PNG 併設**: `ogp.webp` から `ogp.png` を生成し `og:image` を二重宣言。Slack/Discord の旧プレビュー対応。
+- **A2 data-row → dl/dt/dd**: `index.html` のラベル/値ペアを `<dl class="data-list">` + `<dt>/<dd>` 構造に置換。CSS `.data-list dt/dd` セレクタ追加。SR 読み上げの関連付け改善。
+- **R5 スキーマ検証**: `scripts/_common.py` に `require_keys()` を追加し、`fetch_openmeteo.py` の主要キー欠落を早期検知。
+- **R6 テスト拡張**: `tests/test_common.py` / `test_fetch_openmeteo.py` / `test_dl_wave_guid.py` 新規。8 → 35 件。
+
+**関連ファイル**
+- `site.webmanifest`, `assets/icons/icon-{192,512,maskable-192,maskable-512}.png`, `ogp.png`
+- `index.html`, `assets/css/style.css` / `style.min.css`
+- `scripts/_common.py`, `scripts/fetch_openmeteo.py`
+- `tests/test_common.py`, `tests/test_fetch_openmeteo.py`, `tests/test_dl_wave_guid.py`
+
+---
+
+### 再点検 Phase A 実装 (PR #97 → main マージ)
+
+- **R1 weather_marine.json TZ 補正**: `scripts/fetch_openmeteo.py` に `_add_jst_tz` / `_normalize_current_weather` / `_normalize_marine` を追加。`timezone=Asia/Tokyo` で取得した time に `+09:00` 付与。ブラウザTZ依存の時刻ズレを根絶。
+- **R2 save_json atomic 化**: `_common.py` の `save_json` を `tempfile.mkstemp + os.fsync + os.replace` 構成に変更。Actions 中断時の部分書き込み JSON 配布を防止。
+- **R3 cron 競合解消**: `update-tide-data.yml` を `5 15` → `15 15` に 10 分ずらし、`update-daily-data.yml` との push 競合回避。
+- **S1 test.yml 最小権限**: `permissions: contents: read` 明示。
+- **S2 localStorage キー prefix**: 全 cache key に `chigalog:v6:` プレフィックス導入。
+- **A1 prefers-reduced-motion**: CSS で transition/animation を `.01ms` に短縮、`scrollIntoView` の behavior 切替。
+- **C1 死コード削除**: `#typhoon-box`, `.loading`, `.silent-link`, `.warning-detail-link` を style.css から撤去。
+- **C2 dl_wave-guid.py**: shift_jis fallback はそのまま温存（CSV エンコーディング保険として残置）。
+
+**関連ファイル**
+- `scripts/_common.py`, `scripts/fetch_openmeteo.py`
+- `.github/workflows/test.yml`, `update-tide-data.yml`
+- `assets/js/app.js` / `app.min.js`, `assets/css/style.css` / `style.min.css`
+
+---
+
+### 初回再点検 23 項目修正 (PR #96 → main マージ)
+
+- **CSP / SRI**: `<meta http-equiv="Content-Security-Policy">` 追加、Chart.js CDN に `integrity` / `crossorigin` 付与。
+- **SW 強化**: `sw.js` の `cache.put` で `data/` パス除外、`CACHE_NAME` `v5` → `v6`。`sw-register.js` で `controllerchange` リスナ追加し外部化。
+- **A11y**: canvas に `aria-label`、ボタンの focus 強化、hero-card を button 化。
+- **PWA**: `mobile-web-app-capable` メタタグ追加。
+- **robots.txt**: `/reports/`, `/.claude/` を Disallow。
+- **その他**: 21 項目（詳細は PR 本文参照）。
+- ⚠️ **副作用**: D1（canvas DPR 補正）がスマホでフォント半減を引き起こし、PR #99 で撤回。
+
+**関連ファイル**
+- `index.html`, `sw.js`, `assets/js/sw-register.js`, `robots.txt`
+- `assets/js/app.js` / `app.min.js`, `assets/css/style.css` / `style.min.css`
+
+---
+
 ## 完了済み（2026-06-03）
 
 ### 警報・注意報の取得をBFF化（bosai更新停止対策） (PR #92→#93→#94 → main マージ)
