@@ -286,6 +286,25 @@ class TestBuildTideWidget(unittest.TestCase):
         self.assertEqual(result["today"], tides)
         sg.assert_not_called()
 
+    def test_week_has_following_days_and_skips_missing(self):
+        """week は翌日以降だけを持ち、データの無い日は載せない。"""
+        n = extract_daily_data.now_jst()
+        keys = [(n + extract_daily_data.timedelta(days=i)).strftime("%Y-%m-%d") for i in range(12)]
+        tides = {k: [{"time": f"{k}T03:00:00+09:00", "type": "low", "height": 0.5}] for k in keys}
+        del tides[keys[4]]
+        result, _ = self._build(tides)
+        self.assertEqual(list(result["week"]), [k for k in keys[1:9] if k != keys[4]])
+        self.assertEqual(list(result["forecast"]), keys[:3])
+
+    def test_week_types_follow_week_days(self):
+        """week_types は week にある日の潮回りだけを持つ。"""
+        n = extract_daily_data.now_jst()
+        today, tomorrow = [(n + extract_daily_data.timedelta(days=i)).strftime("%Y-%m-%d") for i in range(2)]
+        tides = {k: [{"time": f"{k}T03:00:00+09:00", "type": "low", "height": 0.5}] for k in (today, tomorrow)}
+        calendar = {today: {"tide_type": "大潮"}, tomorrow: {"tide_type": "長潮"}}
+        result, _ = self._build(tides, moon_result={"tide_calendar": calendar})
+        self.assertEqual(result["week_types"], {tomorrow: "長潮"})
+
     def test_falls_back_when_today_missing(self):
         """年跨ぎ等で当日キーが引けない場合はStormglassへフォールバックする。
 

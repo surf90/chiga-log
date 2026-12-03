@@ -105,6 +105,7 @@
     若潮: "Young tide",
     不明: "Unknown",
     潮汐タイドグラフ: "Tide graph",
+    "この先1週間の満潮・干潮": "Tides for the next 7 days",
     "潮位 (m)": "Tide level (m)",
     潮位イメージ: "Tide (schematic)",
     "※潮汐データの取得に失敗しました。": "* Failed to load tide data.",

@@ -18,6 +18,9 @@ lang: ja
 
     <title>{{ site.data.site.title }}</title>
 
+    <!-- Bing Webmaster Tools の所有確認。確認後も消さない（フォーク時は削除）。 -->
+    <meta name="msvalidate.01" content="82C93D57B27D3CE56F79EABAE550D572" />
+
     <meta name="description" content="{{ site.data.site.description }}" />
     <!-- index,follow は既定なので書かない。検索結果での画像プレビュー拡大と
          スニペット長の上限解除のみ明示する（Google 公式 robots meta 仕様）。
@@ -227,7 +230,7 @@ lang: ja
          上げたら sw.js の ASSETS と CACHE_NAME も合わせる。 -->
     <link
       rel="stylesheet"
-      href="{{ site.baseurl }}/assets/css/style.min.css?v=6"
+      href="{{ site.baseurl }}/assets/css/style.min.css?v=7"
     />
 
     <!-- グラフ描画ライブラリは async。app.js は whenChartReady() で到着を待って
@@ -252,7 +255,7 @@ lang: ja
          Stale-While-Revalidate で返すため、据え置くと再訪1回目は「新しい HTML ＋
          古い JS」になり、追加したボタンが動かない（v3: 英語切替で実際に発生）。
          sw.js の ASSETS と CACHE_NAME、404.html の style.min.css も合わせて更新する。 -->
-    <script src="{{ site.baseurl }}/assets/js/app.min.js?v=4" defer></script>
+    <script src="{{ site.baseurl }}/assets/js/app.min.js?v=5" defer></script>
     <script
       src="{{ site.baseurl }}/assets/js/sw-register.js"
       data-sw-url="{{ site.baseurl }}/sw.js"
@@ -506,6 +509,11 @@ lang: ja
                     ></canvas>
                   </div>
                 </div>
+
+                <details id="tide-week" class="tide-week" data-nosnippet hidden>
+                  <summary class="toggle-btn">この先1週間の満潮・干潮</summary>
+                  <dl class="data-list" id="tide-week-list"></dl>
+                </details>
 
                 <p class="note">
                   ※正確な潮位は<a

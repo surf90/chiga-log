@@ -921,6 +921,50 @@ function updateTideSource(sourceName) {
   if (el) el.textContent = sourceName;
 }
 
+/** 明日から7日分の満潮・干潮を折りたたみ内に並べる。データが無ければ欄ごと隠す。 */
+function renderTideWeek(week, todayKey, types) {
+  const box = document.getElementById("tide-week");
+  const list = document.getElementById("tide-week-list");
+  if (!box || !list) return;
+  // 日次ジョブの遅れで過ぎた日が残るため、必ず「今日より後」だけを出す。
+  const days = Object.keys(week || {})
+    .filter((d) => d > todayKey && week[d]?.length)
+    .sort()
+    .slice(0, 7);
+  list.textContent = "";
+  box.hidden = days.length === 0;
+  days.forEach((day) => {
+    const [, month, date] = day.split("-").map(Number);
+    const weekday = "日月火水木金土"[new Date(`${day}T00:00:00Z`).getUTCDay()];
+    const row = document.createElement("div");
+    row.className = "data-row";
+    const label = document.createElement("dt");
+    label.textContent = `${month}/${date}(${weekday})`;
+    if (types?.[day]) {
+      const type = document.createElement("span");
+      type.className = "tide-week-type";
+      type.textContent = types[day];
+      label.appendChild(type);
+    }
+    const value = document.createElement("dd");
+    [
+      ["high", "満", "tide-high"],
+      ["low", "干", "tide-low"],
+    ].forEach(([type, mark, cssClass]) => {
+      const times = week[day]
+        .filter((t) => t.type === type)
+        .map((t) => formatJstHhMm(new Date(t.time).getTime()));
+      if (!times.length) return;
+      const line = document.createElement("div");
+      line.className = cssClass;
+      line.textContent = `${mark} ${times.join("  ")}`;
+      value.appendChild(line);
+    });
+    row.append(label, " ", value);
+    list.appendChild(row);
+  });
+}
+
 function showTideError() {
   // 三原則1: 取得失敗時はダミー値を出さず、UI上で明示する。
   const container = document.getElementById("tide-extremes-container");
@@ -930,6 +974,7 @@ function showTideError() {
   row.className = "data-row tide-error";
   row.textContent = "※潮汐データの取得に失敗しました。";
   container.appendChild(row);
+  renderTideWeek(null);
   const chartContainer = document.getElementById("tide-chart-container");
   if (chartContainer) chartContainer.style.display = "none";
 }
@@ -965,6 +1010,7 @@ async function fetchTideExtremes(force = false) {
 
     if (allTides.length > 0) {
       displayTideData(todayTides, allTides);
+      renderTideWeek(data.week, dayKey, data.week_types);
       updateTideSource(data.source || "気象庁");
       markStale("tide-stale", pickTimestamp(data), FRESHNESS.tide);
       return;

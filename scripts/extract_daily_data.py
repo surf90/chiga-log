@@ -371,6 +371,7 @@ def build_tide_widget(all_tides: dict | None, moon_result: dict | None) -> None:
     n = now_jst()
     date_str = n.strftime("%Y-%m-%d")
     forecast: dict[str, list] = {}
+    week: dict[str, list] = {}
     source = "気象庁"
 
     # 「ファイルがある」ではなく「当日分の極値がある」で判定する。
@@ -383,6 +384,13 @@ def build_tide_widget(all_tides: dict | None, moon_result: dict | None) -> None:
             d = n + timedelta(days=delta)
             ds = d.strftime("%Y-%m-%d")
             forecast[ds] = all_tides.get(ds, [])
+        # 「この先1週間」の一覧用。グラフ（forecast の3日分）とは分けて持つ。
+        # 日次ジョブが1日遅れても7日分そろうよう、1日多く入れる。
+        # 年末に翌年ぶんが未取得の日は載せない。
+        for delta in range(1, 9):
+            ds = (n + timedelta(days=delta)).strftime("%Y-%m-%d")
+            if all_tides.get(ds):
+                week[ds] = all_tides[ds]
     else:
         sg_tides = fetch_stormglass_tides()
         if sg_tides:
@@ -415,6 +423,13 @@ def build_tide_widget(all_tides: dict | None, moon_result: dict | None) -> None:
         "source": source,
         "today": today_tides,
         "forecast": forecast,
+        "week": week,
+        # 一覧に添える潮回り。当日の欄と同じ月齢カレンダー（NASA 由来）から引く。
+        "week_types": {
+            ds: entry["tide_type"]
+            for ds, entry in (moon_result or {}).get("tide_calendar", {}).items()
+            if ds in week
+        },
         "moon": moon_entry,
     }
     save_json("data/tide_widget.json", result, indent=2)
