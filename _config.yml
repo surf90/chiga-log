@@ -34,6 +34,7 @@ exclude:
   # （Workers へ別途デプロイするもの）/ npm マニフェスト: 開発ツール専用。
   - tests/
   - warning-worker/
+  - scheduler-worker/
   - package.json
   - package-lock.json
   # ローカルビルド用（独自 exclude は既定値を上書きするため明示）

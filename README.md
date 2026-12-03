@@ -153,6 +153,8 @@ npx wrangler deploy --minify  # Cloudflareへ反映
 
 Workerは `https://surf90.github.io`、`http://localhost:4000`、`http://127.0.0.1:4000` のOriginを許可しています。許可Originを変更する場合は `warning-worker/src/index.js` の一覧を更新し、テストとdry-run後に再デプロイしてください。
 
+定時実行の遅延対策として、`scheduler-worker/` のWorker（Cloudflare Cron Trigger）がデータ取得ワークフローを起動します。導入手順は `scheduler-worker/README.md` を参照してください。
+
 ## 地点設定の一元化（フォーク時の変更箇所）
 
 地点固有の値（緯度経度・JMA各種コード・地名）は **`_data/site.json` に集約**され、フロント（JS）・データ取得（Python）・HTML（Jekyll）の3者がここを参照します。別の海岸へ切り替える場合は基本このファイルだけを編集します。

@@ -10,6 +10,9 @@ on:
       - "sw.js"
       - "warning-worker/src/**"
       - "warning-worker/test/**"
+      - "scheduler-worker/**"
+      - ".github/workflows/fetch-*.yml"
+      - ".github/workflows/update-daily-data.yml"
       - "**/*.html"
       - "_data/**"
       - "eslint.config.js"
@@ -26,6 +29,9 @@ on:
       - "sw.js"
       - "warning-worker/src/**"
       - "warning-worker/test/**"
+      - "scheduler-worker/**"
+      - ".github/workflows/fetch-*.yml"
+      - ".github/workflows/update-daily-data.yml"
       - "**/*.html"
       - "_data/**"
       - "eslint.config.js"
@@ -64,6 +70,9 @@ jobs:
         # Worker は Pages とは別デプロイだがソースは本リポジトリにあり、
         # 壊れると警報表示が黙って落ちる。標準の node --test のみで追加依存なし。
         run: node --test "warning-worker/test/*.test.js"
+      - name: Scheduler (Cloudflare Worker) unit tests
+        # 起動時刻が各ワークフローの schedule とずれていないかも確認する。
+        run: node --test "scheduler-worker/test/*.test.js"
       - name: Verify Chart.js SRI hash
         # index.html の integrity と自ホストの実ファイルがずれると、
         # ブラウザがスクリプトを丸ごと拒否しグラフが全て描画されなくなる。
