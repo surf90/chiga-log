@@ -3,7 +3,7 @@
 import os
 import sys
 import unittest
-from datetime import datetime
+from datetime import datetime, timedelta
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
@@ -369,6 +369,20 @@ class TestCalcMoonFallback(unittest.TestCase):
                 self.assertEqual(calc["lunar_day"], ref["lunar_day"], msg=ref["date"])
             day += timedelta(days=1)
         self.assertGreater(checked, 360)
+
+    NASA_2027_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "mooninfo_2027.json")
+
+    @unittest.skipUnless(os.path.exists(NASA_2027_PATH), "mooninfo_2027.json がありません")
+    def test_every_day_of_2027_is_extractable_from_nasa(self):
+        """朔が正午直後の日（2027-11-28）を含め、全日を NASA 値から抽出できる。"""
+        moon_data = extract_daily_data.load_json(self.NASA_2027_PATH)
+        day = datetime(2027, 1, 1, tzinfo=extract_daily_data.JST)
+        while day.year == 2027:
+            nasa = extract_daily_data._extract_moon_for_date(moon_data, day, log_errors=False)
+            self.assertIsNotNone(nasa, day.date())
+            calc = extract_daily_data._calc_moon_for_date(day)
+            self.assertEqual(nasa["lunar_day"], calc["lunar_day"], day.date())
+            day += timedelta(days=1)
 
     def test_known_new_moon_2027(self):
         """2027-01-08 の朔（JST 05:24 頃）を陰暦1日として扱う。"""

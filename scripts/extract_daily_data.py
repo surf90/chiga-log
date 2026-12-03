@@ -86,13 +86,10 @@ def _extract_moon_for_date(
         return None
 
     lunar_day = _lunar_day_from_age(age, target_utc, n)
-    if lunar_day is None:
-        if log_errors:
-            print(f"[moon] hourIndex={hour_index} から陰暦日を算出できません。", file=sys.stderr)
-        return None
 
     # 朔がJST正午より後でも、陰暦ではその日の0時から1日。正午月齢だけを
-    # 戻すと前月30日になるため、当日末までの月齢リセットも確認する。
+    # 戻すと前月30日（朔が正午直後なら31日目となり算出不能）になるため、
+    # 当日末までの月齢リセットを確認してから結果を判定する。
     day_end_utc = (
         datetime(n.year, n.month, n.day, tzinfo=JST) + timedelta(days=1)
     ).astimezone(timezone.utc)
@@ -118,6 +115,11 @@ def _extract_moon_for_date(
         previous_age = probe_age
         probe_utc += timedelta(hours=1)
         probe_index += 1
+
+    if lunar_day is None:
+        if log_errors:
+            print(f"[moon] hourIndex={hour_index} から陰暦日を算出できません。", file=sys.stderr)
+        return None
 
     return {
         "date": n.strftime("%Y-%m-%d"),
