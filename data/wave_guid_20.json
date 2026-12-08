@@ -1,17 +1,7 @@
 {
-  "updated_at": "2026-12-08T09:06:01.476411+09:00",
+  "updated_at": "2026-12-08T10:49:05.991710+09:00",
   "area": 20,
   "data": [
-    {
-      "time": "2026-12-04T21:00:00+09:00",
-      "period": 8.6,
-      "wave_height": 1.8
-    },
-    {
-      "time": "2026-12-05T00:00:00+09:00",
-      "period": 9.4,
-      "wave_height": 2.1
-    },
     {
       "time": "2026-12-05T03:00:00+09:00",
       "period": 6.7,
@@ -145,7 +135,7 @@
     {
       "time": "2026-12-08T09:00:00+09:00",
       "period": 7.9,
-      "wave_height": 3.3
+      "wave_height": 3.2
     },
     {
       "time": "2026-12-08T12:00:00+09:00",
@@ -155,7 +145,7 @@
     {
       "time": "2026-12-08T15:00:00+09:00",
       "period": 9.4,
-      "wave_height": 3.0
+      "wave_height": 3.1
     },
     {
       "time": "2026-12-08T18:00:00+09:00",
@@ -170,36 +160,36 @@
     {
       "time": "2026-12-09T00:00:00+09:00",
       "period": 9.4,
-      "wave_height": 2.7
+      "wave_height": 2.8
     },
     {
       "time": "2026-12-09T03:00:00+09:00",
       "period": 9.4,
-      "wave_height": 2.8
+      "wave_height": 2.9
     },
     {
       "time": "2026-12-09T06:00:00+09:00",
       "period": 9.4,
-      "wave_height": 2.8
+      "wave_height": 2.9
     },
     {
       "time": "2026-12-09T09:00:00+09:00",
-      "period": 9.4,
+      "period": 10.3,
       "wave_height": 2.9
     },
     {
       "time": "2026-12-09T12:00:00+09:00",
-      "period": 9.4,
+      "period": 10.3,
       "wave_height": 3.0
     },
     {
       "time": "2026-12-09T15:00:00+09:00",
-      "period": 9.4,
-      "wave_height": 3.0
+      "period": 10.3,
+      "wave_height": 3.1
     },
     {
       "time": "2026-12-09T18:00:00+09:00",
-      "period": 9.4,
+      "period": 10.3,
       "wave_height": 3.2
     },
     {
@@ -210,22 +200,22 @@
     {
       "time": "2026-12-10T00:00:00+09:00",
       "period": 9.4,
-      "wave_height": 3.3
+      "wave_height": 3.4
     },
     {
       "time": "2026-12-10T03:00:00+09:00",
       "period": 9.4,
-      "wave_height": 3.2
+      "wave_height": 3.3
     },
     {
       "time": "2026-12-10T06:00:00+09:00",
       "period": 9.4,
-      "wave_height": 3.1
+      "wave_height": 3.3
     },
     {
       "time": "2026-12-10T09:00:00+09:00",
       "period": 9.4,
-      "wave_height": 3.1
+      "wave_height": 3.3
     },
     {
       "time": "2026-12-10T12:00:00+09:00",
@@ -239,13 +229,23 @@
     },
     {
       "time": "2026-12-10T18:00:00+09:00",
-      "period": 9.4,
-      "wave_height": 2.6
+      "period": 8.6,
+      "wave_height": 2.7
     },
     {
       "time": "2026-12-10T21:00:00+09:00",
-      "period": 9.4,
-      "wave_height": 2.6
+      "period": 8.6,
+      "wave_height": 2.5
+    },
+    {
+      "time": "2026-12-11T00:00:00+09:00",
+      "period": 8.6,
+      "wave_height": 2.5
+    },
+    {
+      "time": "2026-12-11T03:00:00+09:00",
+      "period": 8.6,
+      "wave_height": 2.5
     }
   ]
 }
