@@ -1,10 +1,10 @@
-const CACHE_NAME = "chigalog-v26";
+const CACHE_NAME = "chigalog-v27";
 const BASE = self.location.pathname.replace(/sw\.js$/, "");
 const ASSETS = [
   BASE,
   BASE + "index.html",
   // index.html と同じ ?v= 付き URL で持つ（caches.match はクエリも照合する）
-  BASE + "assets/css/style.min.css?v=7",
+  BASE + "assets/css/style.min.css?v=8",
   BASE + "assets/js/app.min.js?v=5",
   BASE + "assets/vendor/chart.umd.min.js",
 ];
