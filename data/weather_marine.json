@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T13:31:03.054402+09:00",
+  "updated_at": "2026-12-11T13:37:57.219029+09:00",
   "current_weather": {
     "time": "2026-12-11T13:30+09:00",
     "temperature": 12.6,
@@ -9,7 +9,7 @@
   "marine": {
     "latitude": 35.291664,
     "longitude": 139.37502,
-    "generationtime_ms": 0.13005733489990234,
+    "generationtime_ms": 0.3190040588378906,
     "utc_offset_seconds": 32400,
     "timezone": "Asia/Tokyo",
     "timezone_abbreviation": "GMT+9",
@@ -185,7 +185,7 @@
     }
   },
   "jma_amedas": {
-    "observed_at": "2026-12-11T13:20:00+09:00",
+    "observed_at": "2026-12-11T13:30:00+09:00",
     "amedas_code": "46141",
     "temp": null,
     "wind": null,
