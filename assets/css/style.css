@@ -1378,10 +1378,33 @@ p.note strong a {
   display: none;
 }
 .tide-week > summary::after {
-  content: " ▼";
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-start: 8px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.18s var(--ease-out);
 }
 .tide-week[open] > summary::after {
-  content: " ▲";
+  transform: translateY(1px) rotate(-135deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tide-week[open] > .data-list {
+    animation: tide-week-reveal 0.2s var(--ease-out);
+  }
+  @keyframes tide-week-reveal {
+    from {
+      opacity: 0.75;
+      transform: translateY(-3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 .tide-week-type {
   display: block;
