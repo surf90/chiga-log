@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-21T04:28:38.387949+09:00",
+  "updated_at": "2026-12-21T04:31:05.553047+09:00",
   "current_weather": {
-    "time": "2026-12-21T04:15+09:00",
+    "time": "2026-12-21T04:30+09:00",
     "temperature": 3.4,
-    "windspeed": 7.26,
-    "winddirection": 7
+    "windspeed": 7.32,
+    "winddirection": 10
   },
   "marine": {
     "latitude": 35.291664,
     "longitude": 139.37502,
-    "generationtime_ms": 0.27179718017578125,
+    "generationtime_ms": 0.20039081573486328,
     "utc_offset_seconds": 32400,
     "timezone": "Asia/Tokyo",
     "timezone_abbreviation": "GMT+9",
@@ -21,10 +21,10 @@
       "sea_surface_temperature": "°C"
     },
     "current": {
-      "time": "2026-12-21T04:15+09:00",
+      "time": "2026-12-21T04:30+09:00",
       "interval": 900,
-      "wave_height": 0.5,
-      "sea_surface_temperature": 19.8
+      "wave_height": 0.52,
+      "sea_surface_temperature": 19.7
     },
     "hourly_units": {
       "time": "iso8601",
