@@ -1,13 +1,8 @@
 {
-  "reportDateTime": "2026/12/21 13:50",
-  "fetchedAt": "2026-12-21T14:01:19+09:00",
+  "reportDateTime": "2026/12/21 14:20",
+  "fetchedAt": "2026-12-21T14:31:06+09:00",
   "source": "https://www.data.jma.go.jp/multi/data/VPWS50/JPTF_jp.json",
   "area": "茅ヶ崎市",
   "areaCode": "1420700",
-  "warnings": [
-    {
-      "code": "15",
-      "name": "強風注意報"
-    }
-  ]
+  "warnings": []
 }
