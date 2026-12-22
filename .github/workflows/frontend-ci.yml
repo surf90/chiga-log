@@ -22,6 +22,8 @@ on:
       - ".pa11yci"
       - "package.json"
       - "package-lock.json"
+      # Prettier の検査対象。ここに無いと、整形の崩れが次の無関係な変更で表面化する
+      - ".claude/*.json"
       - "tests/test_tide_frontend.cjs"
       - "tests/test_live_frontend.cjs"
       - ".github/workflows/frontend-ci.yml"
@@ -44,6 +46,8 @@ on:
       - ".pa11yci"
       - "package.json"
       - "package-lock.json"
+      # Prettier の検査対象。ここに無いと、整形の崩れが次の無関係な変更で表面化する
+      - ".claude/*.json"
       - "tests/test_tide_frontend.cjs"
       - "tests/test_live_frontend.cjs"
       - ".github/workflows/frontend-ci.yml"
