@@ -1,18 +1,12 @@
-// Service Worker 登録 + controllerchange ベースの1回限り更新
+// Service Worker 登録。
+// 新しい SW に切り替わってもページは再読み込みしない。HTML はネットワーク優先、
+// CSS/JS は ?v= 付き URL で取るため、表示中のページは既に新版で動いている。
+// 以前は切り替え時に reload しており、更新後の初回訪問がまるごと二重読み込みに
+// なって、低速回線で白い画面が数秒延びていた（2026-12-23）。
 (function () {
   if (!("serviceWorker" in navigator)) return;
   const swUrl = document.currentScript?.dataset?.swUrl || "./sw.js";
   const scope = document.currentScript?.dataset?.scope || "./";
-  // 初回登録時も skipWaiting()+claim() で controllerchange が発火する。
-  // そこで reload すると新規訪問者が必ず二重読み込みになり、初期表示が遅れ、
-  // データ取得も2回走る（原則2・3に反する）。既存 SW の置き換え時だけ再読み込みする。
-  const hadController = !!navigator.serviceWorker.controller;
-  let refreshing = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!hadController || refreshing) return;
-    refreshing = true;
-    window.location.reload();
-  });
   window.addEventListener("load", () => {
     navigator.serviceWorker
       .register(swUrl, { scope })

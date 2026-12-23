@@ -1,17 +1,97 @@
-const CACHE_NAME = "chigalog-v29";
+const CACHE_NAME = "chigalog-v30";
 const BASE = self.location.pathname.replace(/sw\.js$/, "");
 const ASSETS = [
   BASE,
   BASE + "index.html",
   // index.html と同じ ?v= 付き URL で持つ（caches.match はクエリも照合する）
-  BASE + "assets/css/style.min.css?v=10",
-  BASE + "assets/js/app.min.js?v=7",
+  BASE + "assets/css/style.min.css?v=11",
+  BASE + "assets/js/app.min.js?v=8",
+  // defer スクリプトは全部そろうまで DOMContentLoaded（データ取得の開始）を
+  // 待たせるので、登録用の小さなファイルも保存しておく。
+  BASE + "assets/js/sw-register.js?v=2",
   BASE + "assets/vendor/chart.umd.min.js",
 ];
 
+// HTML のネットワーク応答を待つ上限。電波が弱いと応答まで数秒かかり、その間は
+// 白い画面のままになる。これを過ぎたら保存済みの骨組みを先に出す。
+const SHELL_TIMEOUT_MS = 700;
+
+// 数値タイルのデータ。ページ遷移と同時に取り始め、HTML を待つ時間と重ねる。
+const PREFETCH_PATH = BASE + "data/weather_marine.json";
+// 先読みを使ってよい時間。過ぎたら使わずに取り直す（原則1）。
+const PREFETCH_MAX_AGE_MS = 15000;
+let prefetched = null;
+
+function startPrefetch() {
+  const entry = { at: Date.now(), response: fetch(PREFETCH_PATH) };
+  // 失敗は使う側で通常の取得へ切り替える。未使用でも例外を残さない。
+  entry.response.catch(() => {});
+  prefetched = entry;
+}
+
+/** 先読みがあれば1回だけ使い、無い・古い・失敗なら通常どおり取得する。 */
+async function fetchData(request) {
+  const entry = prefetched;
+  // 手動更新（cache: "reload"）には先読みを使わない。
+  if (
+    entry &&
+    request.cache !== "reload" &&
+    new URL(request.url).pathname === PREFETCH_PATH
+  ) {
+    prefetched = null;
+    if (Date.now() - entry.at < PREFETCH_MAX_AGE_MS) {
+      const res = await entry.response.catch(() => null);
+      if (res && res.ok) return res;
+    }
+  }
+  return fetch(request);
+}
+
+/**
+ * トップページの HTML を返す。ネットワーク優先だが、SHELL_TIMEOUT_MS を過ぎたら
+ * 保存済みの HTML で先に表示する。HTML に観測値・予報値は含まれず、データは
+ * 表示後に必ずネットワークから取るため、古い値を最新に見せることはない（原則1）。
+ * 遅れて届いた HTML も保存し、次回の表示に使う。
+ */
+async function respondShell(e) {
+  const shellUrl = BASE + "index.html";
+  const network = fetch(e.request).then((res) => {
+    if (res && res.status === 200 && res.type === "basic") {
+      const copy = res.clone();
+      e.waitUntil(caches.open(CACHE_NAME).then((c) => c.put(shellUrl, copy)));
+    }
+    return res;
+  });
+  // 先に骨組みを返した後も取得・保存を続ける。失敗はここで握り、下で扱う。
+  const settled = network.catch(() => null);
+  e.waitUntil(settled);
+  const timeout = new Promise((r) => setTimeout(r, SHELL_TIMEOUT_MS, null));
+  const quick = await Promise.race([settled, timeout]);
+  if (quick) return quick;
+  return (
+    (await caches.match(shellUrl)) ||
+    (await settled) ||
+    new Response("", { status: 504, statusText: "offline" })
+  );
+}
+
+/**
+ * 骨組みを事前保存する。site-config.js は ?v= を Jekyll が作るため ASSETS に
+ * 書けない。保存した index.html から URL を読み取って加える。これが無いと
+ * 2回目の訪問で設定を取り直し、データ取得の開始が1往復ぶん遅れる。
+ */
+async function precache() {
+  const cache = await caches.open(CACHE_NAME);
+  await cache.addAll(ASSETS);
+  const html = await (await cache.match(BASE + "index.html")).text();
+  const config = html.match(/src="([^"]*\/site-config\.js[^"]*)"/);
+  // 失敗しても登録は成立させる（設定は通常の経路でも取得・保存される）。
+  if (config) await cache.add(config[1]).catch(() => {});
+}
+
 self.addEventListener("install", (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
+  e.waitUntil(precache());
 });
 
 self.addEventListener("activate", (e) => {
@@ -47,7 +127,7 @@ self.addEventListener("fetch", (e) => {
   if (url.pathname.startsWith(BASE + "data/")) {
     const fallbackUrl = new URL(url.pathname, self.location.origin).href;
     e.respondWith(
-      fetch(e.request)
+      fetchData(e.request)
         .then((res) => {
           if (res && res.ok && res.type === "basic") {
             const copy = res.clone();
@@ -68,32 +148,18 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  // 地点設定(site-config.js)：ネットワーク優先。
-  // index.html の CSP connect-src は警報BFFのURLから生成され、ナビゲーション
-  // (ネットワーク優先)で即時に切り替わる。設定だけ Stale-While-Revalidate で
-  // 旧版を返すと、旧URLへの取得が新CSPにブロックされてスナップショットへ落ちる。
-  if (url.pathname === BASE + "assets/js/site-config.js") {
-    e.respondWith(
-      fetch(e.request)
-        .then((res) => {
-          if (res && res.status === 200 && res.type === "basic") {
-            const copy = res.clone();
-            e.waitUntil(
-              caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)),
-            );
-          }
-          return res;
-        })
-        .catch(
-          async () =>
-            (await caches.match(e.request)) ||
-            new Response("", { status: 504, statusText: "offline" }),
-        ),
-    );
+  // トップページ：ネットワーク優先・待ち時間に上限あり（respondShell 参照）。
+  if (
+    e.request.mode === "navigate" &&
+    (url.pathname === BASE || url.pathname === BASE + "index.html")
+  ) {
+    startPrefetch();
+    // waitUntil はイベント処理中に呼ぶ必要があるため、同期的に開始する。
+    e.respondWith(respondShell(e));
     return;
   }
 
-  // ナビゲーション要求：オフライン時は App Shell(index.html) を返す。
+  // それ以外のページ遷移：オフライン時だけ App Shell(index.html) を返す。
   if (e.request.mode === "navigate") {
     e.respondWith(
       fetch(e.request).catch(

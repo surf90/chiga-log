@@ -34,6 +34,7 @@ const browserGlobals = {
 // Service Worker / 登録スクリプト用のグローバル。
 // これらを宣言しないと no-undef が本物の未定義参照を検出できない。
 const swGlobals = {
+  setTimeout: "readonly",
   self: "readonly",
   caches: "readonly",
   fetch: "readonly",

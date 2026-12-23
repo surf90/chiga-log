@@ -144,9 +144,11 @@ font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
   - 見出し（`h2`）: 1行目に英字の小見出し `.section-label`（`flex-basis:100%`）、2行目に日本語見出しと右端の出典 `.section-source`（11px・`--text-sub`）。見出しのアイコン（`.section-icon`）は出さない。
   - データ行（`.data-row`）: `padding:11px 0`、下に `1px solid var(--line)` の罫線。
   - hover でセクションを浮かせない（操作対象ではないため）。
-- 初期表示: ヘッダー、データカード、フッターを `opacity` と `translateY(8px)` のみで短くフェードアップする。カードは上から `0.03s` 刻みで遅らせ、**5枚目以降は `0.12s` で頭打ち**にして待ち時間を作らない。`prefers-reduced-motion: reduce` では既存の全体ルールにより実質無効化する。
+- 初期表示: データカード、フッターを（ヘッダーは除く） `opacity` と `translateY(8px)` のみで短くフェードアップする。カードは上から `0.03s` 刻みで遅らせ、**5枚目以降は `0.12s` で頭打ち**にして待ち時間を作らない。`prefers-reduced-motion: reduce` では既存の全体ルールにより実質無効化する。
 - **ローディングのスケルトンはカード型**（`.skeleton-card`、既定 132px / `.tall` 196px を3枚）にする。実レイアウトはカードの連なりなので、細い線（旧 `.skeleton-line`）を並べると読込完了で高さが急増し、レイアウトシフトになる。ヒーロー4枚ぶん（`.skeleton-hero-card`）を並べる。
 - スケルトン表示中は最下部の共有ボタン（`.float-alert-wrap`）とフッターを `visibility:hidden` にする（`.container:has(#skeleton-loading:not([style*="none"]))`）。本体はスケルトンより高く、画面内にあった両者が押し下げられて CLS になるため（デスクトップ実測 0.028 → 0）。
+- スケルトンは波・気温のデータ（`weather_marine.json`）が届いた時点、遅くとも1.5秒で消す。警報・津波など外部APIの応答は待たず、未着の区画は「取得中...」を見せる（`app.js` の `revealContent`）。
+- ヘッダーは登場アニメーションを付けず、最初のコマからロゴを見せる（骨組みが淡色のため、フェードさせると白い画面に見える）。
 
 ### ボタン
 

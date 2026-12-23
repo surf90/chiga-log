@@ -3045,6 +3045,30 @@ async function upgradeWithLiveAmedas(wmData, force = false) {
   return { ...(wmData || {}), jma_amedas: live };
 }
 
+// 骨組み（スケルトン）を出し続ける上限。波・気温の取得が遅くても、これを過ぎたら
+// 届いた区画から見せる（未着の区画は「取得中...」「--」のまま）。
+const REVEAL_MAX_WAIT_MS = 1500;
+// 波・気温が届いた後、同時に届く他の自サイトデータを待つ猶予。まとめて描くと
+// レイアウトのずれが減る。
+const REVEAL_GRACE_MS = 200;
+
+const _sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** 骨組みを消して本体を見せる。2回目以降は何も変わらない。 */
+function revealContent() {
+  const skeletonEl = document.getElementById("skeleton-loading");
+  if (skeletonEl) skeletonEl.style.display = "none";
+  const contentEl = document.getElementById("weather-content");
+  if (!contentEl || !contentEl.classList.contains("hidden")) return;
+  contentEl.classList.remove("hidden");
+  // グラフ描画時点では #weather-content が display:none のため、
+  // そこでの scrollLeft 代入は 0 にクランプされて捨てられる。
+  // レイアウト確定後に改めて「今」の位置へ寄せる。
+  requestAnimationFrame(scrollChartsToNow);
+  // 未設定(0)のままだと、表示直後のタップで「更新する」トーストが出る。
+  if (!_lastFetchTime) _lastFetchTime = Date.now();
+}
+
 async function fetchWeatherData(isManual = false) {
   if (_isFetching) return;
   _isFetching = true;
@@ -3077,49 +3101,58 @@ async function fetchWeatherData(isManual = false) {
 
     // 各セクションは相互依存がないため全fetchを並行実行（初期表示を高速化）。
     // 部分失敗はセクション単位のエラーUIで吸収する。
-    const [, , , , , , , , wmResult] = await Promise.allSettled([
+    const localTasks = Promise.allSettled([
       calculateTide(isManual),
       fetchTideExtremes(isManual),
       fetchJmaForecast(isManual),
-      fetchJmaWarning(isManual),
-      fetchTsunami(isManual),
       fetchHeatstrokeAlert(isManual),
       fetchWaveGuidance(isManual),
       fetchWindForecast(isManual),
-      fetchCached("data/weather_marine.json", "cache_weather_marine", {
-        force: isManual,
-      }),
     ]);
-    const wmData = wmResult.status === "fulfilled" ? wmResult.value : null;
+    // 外部API（警報BFF・気象庁）は応答が遅れることがあるため、本体の表示を
+    // 待たせない。届くまで警報の区画は「取得中...」と出る（三原則1・2）。
+    const externalTasks = Promise.allSettled([
+      fetchJmaWarning(isManual),
+      fetchTsunami(isManual),
+    ]);
+    const wmTask = fetchCached(
+      "data/weather_marine.json",
+      "cache_weather_marine",
+      { force: isManual },
+    ).catch((e) => {
+      console.warn("weather_marine.json fetch failed:", e);
+      return null;
+    });
+    _sleep(REVEAL_MAX_WAIT_MS).then(revealContent);
 
+    const wmData = await wmTask;
     // まずスナップショットで描画する。ライブ補完は表示確定後に回し、
     // 初期表示を外部APIの応答で待たせない（三原則2）。
     renderWeatherCards(wmData);
     renderSunTimes();
+    await Promise.race([localTasks, _sleep(REVEAL_GRACE_MS)]);
+    revealContent();
+    // 初回は更新ボタンを空のまま待たせない（再取得中は「更新中」を保つ）。
+    if (timeEl && timeEl.textContent === "")
+      displayFetchTime(amedasTimestamp(wmData));
 
-    const skeletonEl = document.getElementById("skeleton-loading");
-    if (skeletonEl) skeletonEl.style.display = "none";
-    const contentEl = document.getElementById("weather-content");
-    if (contentEl) {
-      contentEl.classList.remove("hidden");
-      contentEl.classList.remove("is-updating");
-      // グラフ描画時点では #weather-content が display:none のため、
-      // そこでの scrollLeft 代入は 0 にクランプされて捨てられる。
-      // レイアウト確定後に改めて「今」の位置へ寄せる。
-      requestAnimationFrame(scrollChartsToNow);
-    }
+    // アメダスの観測が古い時だけ気象庁から取り直して差し替える。
+    // ここまでで描画は完了しているため、失敗してもスナップショット表示が残る。
+    // 残りの区画の完了は待たずに始める。
+    const liveTask = upgradeWithLiveAmedas(wmData, isManual).then((live) => {
+      if (live) renderWeatherCards(live);
+      return live;
+    });
+
+    await Promise.all([localTasks, externalTasks]);
+    document.getElementById("weather-content")?.classList.remove("is-updating");
     _lastFetchTime = Date.now();
     displayFetchTime(amedasTimestamp(wmData));
     // 手動更新時はデータが同一でも完了フィードバックを表示する
     if (isManual) showRefreshDone();
 
-    // アメダスの観測が古い時だけ気象庁から取り直して差し替える。
-    // ここまでで描画は完了しているため、失敗してもスナップショット表示が残る。
-    const live = await upgradeWithLiveAmedas(wmData, isManual);
-    if (live) {
-      renderWeatherCards(live);
-      displayFetchTime(amedasTimestamp(live));
-    }
+    const live = await liveTask;
+    if (live) displayFetchTime(amedasTimestamp(live));
   } catch (error) {
     console.error("Fetch error:", error);
     _showGlobalError();
