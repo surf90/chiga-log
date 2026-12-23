@@ -195,6 +195,20 @@ lang: ja
       }
     </script>
 
+    <!-- 数値タイルのデータを JS の到着を待たずに取り始める。app.js の fetch と
+         同じ条件（crossorigin = cors・same-origin）でないと二重取得になる。 -->
+    <link
+      rel="preload"
+      href="{{ site.baseurl }}/data/weather_marine.json"
+      as="fetch"
+      type="application/json"
+      crossorigin
+    />
+    <!-- 警報BFFと気象庁（津波）は毎回取得するため、接続だけ先に済ませる。 -->
+    {% if warning_api_origin != "" %}
+    <link rel="preconnect" href="{{ warning_api_origin }}" crossorigin />
+    {% endif %}
+    <link rel="preconnect" href="https://www.jma.go.jp" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Inter（可変 400-700、欧文・数字用の1ファイル）のみ Web フォントで読む。
@@ -230,7 +244,7 @@ lang: ja
          上げたら sw.js の ASSETS と CACHE_NAME も合わせる。 -->
     <link
       rel="stylesheet"
-      href="{{ site.baseurl }}/assets/css/style.min.css?v=10"
+      href="{{ site.baseurl }}/assets/css/style.min.css?v=11"
     />
 
     <!-- グラフ描画ライブラリは async。app.js は whenChartReady() で到着を待って
@@ -243,11 +257,11 @@ lang: ja
       async
     ></script>
     <!-- 地点設定（_data/site.json から Jekyll が生成）。app.min.js より前に読む。 -->
-    <!-- ?v=2 は sw.js が chigalog-v19 以前（設定を Stale-While-Revalidate で
-         返す版）の端末に、旧設定のキャッシュを使わせないためのもの。v20 以降は
-         sw.js が設定をネットワーク優先で取るので、値を変えるたびに上げる必要はない。 -->
+    <!-- ?v= に警報BFFのURLを含める。CSP connect-src も同じURLから作るため、
+         URL を差し替えると設定の参照先も変わり、sw.js のキャッシュから旧設定が
+         返って新しい CSP に取得をブロックされることがない。 -->
     <script
-      src="{{ site.baseurl }}/assets/js/site-config.js?v=2"
+      src="{{ site.baseurl }}/assets/js/site-config.js?v={{ site.data.site.jma.warning_api_url | slugify }}"
       defer
     ></script>
     <!-- style.min.css / app.min.js の ?v= は、HTML が新しい JS・CSS に依存する変更
@@ -255,9 +269,9 @@ lang: ja
          Stale-While-Revalidate で返すため、据え置くと再訪1回目は「新しい HTML ＋
          古い JS」になり、追加したボタンが動かない（v3: 英語切替で実際に発生）。
          sw.js の ASSETS と CACHE_NAME、404.html の style.min.css も合わせて更新する。 -->
-    <script src="{{ site.baseurl }}/assets/js/app.min.js?v=7" defer></script>
+    <script src="{{ site.baseurl }}/assets/js/app.min.js?v=8" defer></script>
     <script
-      src="{{ site.baseurl }}/assets/js/sw-register.js"
+      src="{{ site.baseurl }}/assets/js/sw-register.js?v=2"
       data-sw-url="{{ site.baseurl }}/sw.js"
       data-scope="{{ site.baseurl }}/"
       defer
