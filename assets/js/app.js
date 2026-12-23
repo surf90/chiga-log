@@ -3132,6 +3132,8 @@ async function fetchWeatherData(isManual = false) {
     renderSunTimes();
     await Promise.race([localTasks, _sleep(REVEAL_GRACE_MS)]);
     revealContent();
+    // 数値タイルは更新済み。残りの区画を待つ間まで明滅させ続けない。
+    document.getElementById("weather-content")?.classList.remove("is-updating");
     // 初回は更新ボタンを空のまま待たせない（再取得中は「更新中」を保つ）。
     if (timeEl && timeEl.textContent === "")
       displayFetchTime(amedasTimestamp(wmData));
@@ -3145,7 +3147,6 @@ async function fetchWeatherData(isManual = false) {
     });
 
     await Promise.all([localTasks, externalTasks]);
-    document.getElementById("weather-content")?.classList.remove("is-updating");
     _lastFetchTime = Date.now();
     displayFetchTime(amedasTimestamp(wmData));
     // 手動更新時はデータが同一でも完了フィードバックを表示する

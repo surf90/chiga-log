@@ -412,9 +412,6 @@ html[lang="en"] .hero-card-jp {
   animation: shimmer 1.4s infinite linear;
   border-radius: 6px;
 }
-#skeleton-loading {
-  padding: 0 20px;
-}
 /* 骨組み表示中は下側の更新日時・フッターを不可視にする。骨組みより本体が
    高いため、画面内にあった両者が本体の描画で押し下げられ CLS になっていた
    （デスクトップ実測 0.028）。visibility なので場所は保ち、ずれにも数えない。
@@ -442,18 +439,16 @@ html[lang="en"] .hero-card-jp {
   }
 }
 
-.board-col > .weather-box {
-  animation: rise-in 0.42s var(--ease-out) both;
+/* 本体の登場は、骨組みと同じ位置の値だけを短く浮かび上がらせる。面や見出しは
+   動かさない（骨組みから入れ替わった瞬間に一度消えて見えるのを防ぐ）。 */
+@keyframes fill-in {
+  from {
+    opacity: 0.15;
+  }
 }
-/* 列内で上から順にごく短く遅らせる。4枚目で頭打ちにして待ち時間を作らない */
-.board-col > .weather-box:nth-child(2) {
-  animation-delay: 0.04s;
-}
-.board-col > .weather-box:nth-child(3) {
-  animation-delay: 0.08s;
-}
-.board-col > .weather-box:nth-child(n + 4) {
-  animation-delay: 0.12s;
+#weather-content
+  :is(.hero-value-group, .hero-card-sub, .data-row dd, .chart-scroll) {
+  animation: fill-in 0.28s var(--ease-out);
 }
 /* 広い画面（PC・横向きタブレット）では2列に並べる。1列のままだと
    600px の帯の左右が空き、潮・波と天気を見比べるのに縦スクロールが要る。 */
@@ -467,9 +462,6 @@ html[lang="en"] .hero-card-jp {
   }
   header {
     padding: 24px 0 0;
-  }
-  #skeleton-loading {
-    padding: 0;
   }
   .hero-cards {
     gap: 12px;
@@ -1326,38 +1318,84 @@ p.note strong a {
 .footer-family-note {
   margin: 2px 0 0;
 }
-#weather-content {
-  transition: opacity 0.3s ease;
+/* 更新中も値は読めるまま・操作できるままにし、数値タイルだけを静かに明滅させる。
+   「更新中」であることは更新ボタンの文言と回転するアイコンでも示す。 */
+#weather-content.is-updating .hero-value-group {
+  animation: value-pulse 0.9s ease-in-out infinite alternate;
 }
-#weather-content.is-updating {
-  opacity: 0.5;
-  pointer-events: none;
+@keyframes value-pulse {
+  to {
+    opacity: 0.45;
+  }
 }
 
-/* スケルトンローディング。
-   実レイアウトはカードの連なりなので、細い線を並べると読込完了で高さが急増し
-   レイアウトシフトになる。カード型で実際の高さに寄せる。 */
-.hero-cards-skeleton {
-  margin: 16px 0 24px;
+/* 読み込み中の骨組み。タイル・帯・見出し・行は本体の部品をそのまま使い、
+   値の場所だけを .skeleton で埋める（位置がずれず、レイアウトシフトも出ない）。 */
+#skeleton-loading .hero-card {
+  cursor: default;
 }
-.skeleton-hero-card {
-  background: var(--skeleton-base);
-  border-radius: var(--radius-md);
-  height: 72px;
+/* 文字サイズは本体の .hero-card-value・.hero-card-sub から受け継ぎ、高さをそろえる */
+.skeleton-value,
+.skeleton-sub {
+  display: inline-block;
+  width: 2em;
 }
-.skeleton-card {
-  height: 132px;
-  margin-bottom: 12px;
-  border-radius: var(--radius-sm);
+.skeleton-sub {
+  width: 4.5em;
 }
-.skeleton-card.tall {
-  height: 196px;
+.skeleton-text {
+  display: block;
+  width: 7em;
+  height: 1em;
+}
+/* 1列表示では右列（警報）は画面のずっと下。骨組みでは2列の時だけ出す */
+@media (max-width: 1023.98px) {
+  #skeleton-loading .board-col + .board-col {
+    display: none;
+  }
+}
+/* 値が入った行の高さ（潮汐のチップなど）に寄せる */
+#skeleton-loading .data-row {
+  min-height: 51px;
+}
+.hero-card:first-child .skeleton {
+  opacity: 0.35;
+}
+.skeleton-text {
+  width: 7em;
+  height: 1em;
+}
+.skeleton-heading {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+}
+.skeleton-chart {
+  height: 160px;
+  margin-top: 16px;
 }
 
 /* 状態表示 */
 .section-loading {
   color: var(--text-sub);
   font-size: 14px;
+}
+/* 「取得中...」の区画が止まって見えないよう、小さく回る印を添える */
+.section-loading::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 6px;
+  vertical-align: -0.12em;
+  background-color: var(--brand);
+  -webkit-mask: var(--icon-refresh) center / contain no-repeat;
+  mask: var(--icon-refresh) center / contain no-repeat;
+  animation: spin 0.9s linear infinite;
 }
 .section-error {
   display: none;
@@ -1566,9 +1604,16 @@ p.note strong a {
     transform: rotate(360deg);
   }
 }
-/* 初期表示（JSが更新日時を入れる前）は文言が無い。アイコンだけが浮かないよう隠す。 */
+/* 初期表示（JS が更新日時を入れる前）は文言が無い。app.js は「空＝初回」と
+   判定するため HTML には書かず、CSS で読み込み中を示す。 */
+.current-time:empty::before {
+  content: "読み込み中";
+}
+html[lang="en"] .current-time:empty::before {
+  content: "Loading";
+}
 .current-time:empty::after {
-  content: none;
+  animation: spin 0.9s linear infinite;
 }
 
 /* 視覚的には隠すが支援技術には読ませる。数値だけの列に単位・見出し語を補う。 */

@@ -1,11 +1,11 @@
-const CACHE_NAME = "chigalog-v30";
+const CACHE_NAME = "chigalog-v31";
 const BASE = self.location.pathname.replace(/sw\.js$/, "");
 const ASSETS = [
   BASE,
   BASE + "index.html",
   // index.html と同じ ?v= 付き URL で持つ（caches.match はクエリも照合する）
-  BASE + "assets/css/style.min.css?v=11",
-  BASE + "assets/js/app.min.js?v=8",
+  BASE + "assets/css/style.min.css?v=12",
+  BASE + "assets/js/app.min.js?v=9",
   // defer スクリプトは全部そろうまで DOMContentLoaded（データ取得の開始）を
   // 待たせるので、登録用の小さなファイルも保存しておく。
   BASE + "assets/js/sw-register.js?v=2",
