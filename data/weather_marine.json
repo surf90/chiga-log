@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T10:31:05.999241+09:00",
+  "updated_at": "2026-12-23T10:35:50.507793+09:00",
   "current_weather": {
     "time": "2026-12-23T10:30+09:00",
     "temperature": 9.7,
@@ -9,7 +9,7 @@
   "marine": {
     "latitude": 35.291664,
     "longitude": 139.37502,
-    "generationtime_ms": 0.2149343490600586,
+    "generationtime_ms": 0.08749961853027344,
     "utc_offset_seconds": 32400,
     "timezone": "Asia/Tokyo",
     "timezone_abbreviation": "GMT+9",
