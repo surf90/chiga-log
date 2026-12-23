@@ -244,7 +244,7 @@ lang: ja
          上げたら sw.js の ASSETS と CACHE_NAME も合わせる。 -->
     <link
       rel="stylesheet"
-      href="{{ site.baseurl }}/assets/css/style.min.css?v=11"
+      href="{{ site.baseurl }}/assets/css/style.min.css?v=12"
     />
 
     <!-- グラフ描画ライブラリは async。app.js は whenChartReady() で到着を待って
@@ -269,7 +269,7 @@ lang: ja
          Stale-While-Revalidate で返すため、据え置くと再訪1回目は「新しい HTML ＋
          古い JS」になり、追加したボタンが動かない（v3: 英語切替で実際に発生）。
          sw.js の ASSETS と CACHE_NAME、404.html の style.min.css も合わせて更新する。 -->
-    <script src="{{ site.baseurl }}/assets/js/app.min.js?v=8" defer></script>
+    <script src="{{ site.baseurl }}/assets/js/app.min.js?v=9" defer></script>
     <script
       src="{{ site.baseurl }}/assets/js/sw-register.js?v=2"
       data-sw-url="{{ site.baseurl }}/sw.js"
@@ -339,16 +339,99 @@ lang: ja
       </header>
 
       <main id="main-content">
-        <div id="skeleton-loading">
-          <div class="hero-cards hero-cards-skeleton">
-            <div class="skeleton skeleton-hero-card"></div>
-            <div class="skeleton skeleton-hero-card"></div>
-            <div class="skeleton skeleton-hero-card"></div>
-            <div class="skeleton skeleton-hero-card"></div>
+        <!-- 読み込み中の骨組み。本体と同じ部品・見出しで同じ位置に置き、数値だけが
+             後から埋まって見えるようにする。読み上げ・検索の対象にはしない。 -->
+        <div id="skeleton-loading" aria-hidden="true" data-nosnippet>
+          <div class="hero-cards">
+            <div class="hero-card">
+              <span class="hero-card-label"
+                >Wave <span class="hero-card-jp">波高</span></span
+              >
+              <span class="hero-card-value"
+                ><span class="skeleton skeleton-value">&nbsp;</span></span
+              >
+              <span class="hero-card-sub"
+                ><span class="skeleton skeleton-sub">&nbsp;</span></span
+              >
+            </div>
+            <div class="hero-card">
+              <span class="hero-card-label"
+                >Sea <span class="hero-card-jp">水温</span></span
+              >
+              <span class="hero-card-value"
+                ><span class="skeleton skeleton-value">&nbsp;</span></span
+              >
+              <span class="hero-card-sub"
+                ><span class="skeleton skeleton-sub">&nbsp;</span></span
+              >
+            </div>
+            <div class="hero-card">
+              <span class="hero-card-label"
+                >Air <span class="hero-card-jp">気温</span></span
+              >
+              <span class="hero-card-value"
+                ><span class="skeleton skeleton-value">&nbsp;</span></span
+              >
+              <span class="hero-card-sub"
+                ><span class="skeleton skeleton-sub">&nbsp;</span></span
+              >
+            </div>
+            <div class="hero-card">
+              <span class="hero-card-label"
+                >Wind <span class="hero-card-jp">風</span></span
+              >
+              <span class="hero-card-value"
+                ><span class="skeleton skeleton-value">&nbsp;</span></span
+              >
+              <span class="hero-card-sub"
+                ><span class="skeleton skeleton-sub">&nbsp;</span></span
+              >
+            </div>
           </div>
-          <div class="skeleton skeleton-card tall"></div>
-          <div class="skeleton skeleton-card tall"></div>
-          <div class="skeleton skeleton-card"></div>
+          <div class="board">
+            <div class="board-col">
+              <div class="weather-box">
+                <div class="skeleton-heading">
+                  <span class="section-label">TIDE</span>潮汐情報
+                </div>
+                <dl class="data-list">
+                  <div class="data-row">
+                    <dt>潮回り</dt>
+                    <dd><span class="skeleton skeleton-text"></span></dd>
+                  </div>
+                  <div class="data-row">
+                    <dt>日の出・日の入</dt>
+                    <dd><span class="skeleton skeleton-text"></span></dd>
+                  </div>
+                </dl>
+                <dl class="data-list">
+                  <div class="data-row">
+                    <dt>満潮</dt>
+                    <dd><span class="skeleton skeleton-text"></span></dd>
+                  </div>
+                  <div class="data-row">
+                    <dt>干潮</dt>
+                    <dd><span class="skeleton skeleton-text"></span></dd>
+                  </div>
+                </dl>
+                <div class="skeleton skeleton-chart"></div>
+              </div>
+              <div class="weather-box band-alt">
+                <div class="skeleton-heading">
+                  <span class="section-label">WAVE</span>波高･周期
+                </div>
+                <p class="section-loading">取得中...</p>
+              </div>
+            </div>
+            <div class="board-col">
+              <div class="weather-box band-alt">
+                <div class="skeleton-heading">
+                  <span class="section-label">ALERT</span>注意報・警報
+                </div>
+                <p class="section-loading">取得中...</p>
+              </div>
+            </div>
+          </div>
         </div>
         <div id="error" class="error hidden" data-nosnippet>
           データの取得に失敗しました。

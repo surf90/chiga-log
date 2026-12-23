@@ -144,8 +144,9 @@ font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
   - 見出し（`h2`）: 1行目に英字の小見出し `.section-label`（`flex-basis:100%`）、2行目に日本語見出しと右端の出典 `.section-source`（11px・`--text-sub`）。見出しのアイコン（`.section-icon`）は出さない。
   - データ行（`.data-row`）: `padding:11px 0`、下に `1px solid var(--line)` の罫線。
   - hover でセクションを浮かせない（操作対象ではないため）。
-- 初期表示: データカード、フッターを（ヘッダーは除く） `opacity` と `translateY(8px)` のみで短くフェードアップする。カードは上から `0.03s` 刻みで遅らせ、**5枚目以降は `0.12s` で頭打ち**にして待ち時間を作らない。`prefers-reduced-motion: reduce` では既存の全体ルールにより実質無効化する。
-- **ローディングのスケルトンはカード型**（`.skeleton-card`、既定 132px / `.tall` 196px を3枚）にする。実レイアウトはカードの連なりなので、細い線（旧 `.skeleton-line`）を並べると読込完了で高さが急増し、レイアウトシフトになる。ヒーロー4枚ぶん（`.skeleton-hero-card`）を並べる。
+- 初期表示: 面・見出しは動かさず、値（数値タイル・データ行の値・グラフ）だけを `opacity` で `0.28s` 浮かび上がらせる（`fill-in`、遅延なし）。骨組みから入れ替わる瞬間に面が消えて見えるのを防ぐため。フッターだけは `rise-in`。`prefers-reduced-motion: reduce` では全体ルールにより実質無効。
+- **ローディングのスケルトンは本体と同じ部品**（`.hero-card`・`.weather-box`・`.data-row`）で同じ見出し・同じ位置に組み、値の場所だけを `.skeleton` で埋める（実測で位置のずれ 3px 以内）。本体の並びや見出しを変えたら `index.html` の `#skeleton-loading` も合わせる。`aria-hidden`・`data-nosnippet` を付ける。
+- 読み込み中・更新中の印: 更新ボタンは「読み込み中」（CSS で表示）＋回転アイコン、`.section-loading` にも回転アイコン。更新中（`.is-updating`）は数値タイルの値だけを `opacity 1〜0.45` で明滅させ、画面全体を薄くしたり操作を止めたりしない。演出のために表示を遅らせない。
 - スケルトン表示中は最下部の共有ボタン（`.float-alert-wrap`）とフッターを `visibility:hidden` にする（`.container:has(#skeleton-loading:not([style*="none"]))`）。本体はスケルトンより高く、画面内にあった両者が押し下げられて CLS になるため（デスクトップ実測 0.028 → 0）。
 - スケルトンは波・気温のデータ（`weather_marine.json`）が届いた時点、遅くとも1.5秒で消す。警報・津波など外部APIの応答は待たず、未着の区画は「取得中...」を見せる（`app.js` の `revealContent`）。
 - ヘッダーは登場アニメーションを付けず、最初のコマからロゴを見せる（骨組みが淡色のため、フェードさせると白い画面に見える）。
