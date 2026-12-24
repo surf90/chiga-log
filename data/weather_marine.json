@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-24T08:31:07.491486+09:00",
+  "updated_at": "2026-12-24T09:01:04.869276+09:00",
   "current_weather": {
-    "time": "2026-12-24T08:30+09:00",
-    "temperature": 8.0,
-    "windspeed": 2.98,
-    "winddirection": 14
+    "time": "2026-12-24T09:00+09:00",
+    "temperature": 8.5,
+    "windspeed": 2.38,
+    "winddirection": 15
   },
   "marine": {
     "latitude": 35.291664,
     "longitude": 139.37502,
-    "generationtime_ms": 0.11610984802246094,
+    "generationtime_ms": 0.1043081283569336,
     "utc_offset_seconds": 32400,
     "timezone": "Asia/Tokyo",
     "timezone_abbreviation": "GMT+9",
@@ -21,7 +21,7 @@
       "sea_surface_temperature": "°C"
     },
     "current": {
-      "time": "2026-12-24T08:30+09:00",
+      "time": "2026-12-24T09:00+09:00",
       "interval": 900,
       "wave_height": 0.64,
       "sea_surface_temperature": 19.2
@@ -185,12 +185,12 @@
     }
   },
   "jma_amedas": {
-    "observed_at": "2026-12-24T08:20:00+09:00",
+    "observed_at": "2026-12-24T08:50:00+09:00",
     "amedas_code": "46141",
-    "temp": 7.6,
-    "wind": 1.5,
-    "windDirection": 1,
-    "humidity": 96,
+    "temp": 8.0,
+    "wind": 2.4,
+    "windDirection": 2,
+    "humidity": 93,
     "precipitation1h": 0.0
   }
 }
