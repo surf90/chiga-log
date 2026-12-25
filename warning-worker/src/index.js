@@ -10,11 +10,16 @@ const ALLOWED_ORIGINS = new Set([
   "http://127.0.0.1:4000",
 ]);
 
+// 発表が無い市も kind: [] で必ず載る。項目ごと無いのは地域コードの変更や欠落
+// なので、「警報なし」と返さず失敗にする（閲覧側はスナップショットへ切り替える）。
 export function extractWarnings(feed) {
   const item = (feed?.itemArea4 ?? []).find(
     (entry) => entry?.area?.code === AREA_CODE,
   );
-  return (item?.kind ?? [])
+  if (!Array.isArray(item?.kind)) {
+    throw new Error(`Area ${AREA_CODE} is missing in JMA response`);
+  }
+  return item.kind
     .filter((kind) => kind?.name)
     .map((kind) => ({ code: kind.code ?? "", name: kind.name }));
 }

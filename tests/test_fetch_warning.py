@@ -42,3 +42,17 @@ def test_failure_without_existing_is_marked_unconfirmed(tmp_path, monkeypatch):
     assert out["warnings"] == []
     # 空の fetchedAt はフロントで「未確認」扱いになり「警報なし」と断定しない
     assert out["fetchedAt"] == ""
+
+
+def test_feed_without_chigasaki_keeps_existing_file(tmp_path, monkeypatch):
+    """項目ごと消えた場合（コード変更・欠落）を「警報なし」と書き出さない。"""
+    existing = {"fetchedAt": "2026-10-14T20:00:00+09:00", "warnings": [{"code": "15", "name": "強風注意報"}]}
+    feed = {"reportDateTime": "x", "itemArea4": [FEED["itemArea4"][1]]}
+    assert _run(tmp_path, monkeypatch, feed, existing=existing) == existing
+
+
+def test_empty_kind_means_no_warnings(tmp_path, monkeypatch):
+    feed = {"reportDateTime": "x", "itemArea4": [{"area": {"code": "1420700"}, "kind": []}]}
+    out = _run(tmp_path, monkeypatch, feed)
+    assert out["warnings"] == []
+    assert out["fetchedAt"]

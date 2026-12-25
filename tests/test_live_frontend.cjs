@@ -950,6 +950,57 @@ test("today's high/low is shown without a day label", async () => {
   assert.equal(getElementById("jma-temp").textContent, "31℃ / 明日24℃");
 });
 
+test("the 00:00 slot of a same-day issue is not shown as today's low", async () => {
+  // 2026-12-25 5時・11時発表の実例。[日中の最高, 今日の最高, 明日の最低, 明日の最高]
+  const { context, getElementById } = buildContext({
+    fetchImpl: async () =>
+      jsonResponse(
+        tempPayload(
+          [
+            "2026-08-29T09:00:00+09:00",
+            "2026-08-29T00:00:00+09:00",
+            "2026-08-30T00:00:00+09:00",
+            "2026-08-30T09:00:00+09:00",
+          ],
+          ["7", "10", "6", "8"],
+        ),
+      ),
+  });
+  await vm.runInContext("fetchJmaForecast()", context);
+  assert.equal(getElementById("jma-temp").textContent, "7℃ / 明日6℃");
+});
+
+test("the previous evening's issue gives today's real low, even if equal", async () => {
+  const { context, getElementById } = buildContext({
+    fetchImpl: async () =>
+      jsonResponse(
+        tempPayload(
+          ["2026-08-29T00:00:00+09:00", "2026-08-29T09:00:00+09:00"],
+          ["6", "6"],
+        ),
+      ),
+  });
+  await vm.runInContext("fetchJmaForecast()", context);
+  assert.equal(getElementById("jma-temp").textContent, "6℃ / 6℃");
+});
+
+test("charts start at midnight JST so the now line is visible before the first tide", () => {
+  const { context } = buildContext();
+  assert.equal(
+    vm.runInContext("chartDayStartMs()", context),
+    Date.parse("2026-08-29T00:00:00+09:00"),
+  );
+});
+
+test("a warning response without a list is an error, not 'no warnings'", async () => {
+  const { context, getElementById } = buildContext({
+    fetchImpl: async () => jsonResponse({ fetchedAt: "2026-08-29T01:00:00Z" }),
+  });
+  await vm.runInContext("fetchJmaWarning()", context);
+  assert.equal(getElementById("jma-warning-list").children.length, 0);
+  assert.equal(getElementById("jma-warning-error").style.display, "block");
+});
+
 test("tomorrow-only temperatures are labelled as tomorrow", async () => {
   const { context, getElementById } = buildContext({
     fetchImpl: async () =>
