@@ -372,6 +372,7 @@ def build_tide_widget(all_tides: dict | None, moon_result: dict | None) -> None:
     date_str = n.strftime("%Y-%m-%d")
     forecast: dict[str, list] = {}
     week: dict[str, list] = {}
+    previous: list[dict] = []
     source = "気象庁"
 
     # 「ファイルがある」ではなく「当日分の極値がある」で判定する。
@@ -384,6 +385,9 @@ def build_tide_widget(all_tides: dict | None, moon_result: dict | None) -> None:
             d = n + timedelta(days=delta)
             ds = d.strftime("%Y-%m-%d")
             forecast[ds] = all_tides.get(ds, [])
+        # グラフの 0:00 から最初の干満までを描くための、前日最後の1件。
+        yesterday = (n - timedelta(days=1)).strftime("%Y-%m-%d")
+        previous = all_tides.get(yesterday, [])[-1:]
         # 「この先1週間」の一覧用。グラフ（forecast の3日分）とは分けて持つ。
         # 日次ジョブが1日遅れても7日分そろうよう、1日多く入れる。
         # 年末に翌年ぶんが未取得の日は載せない。
@@ -422,6 +426,7 @@ def build_tide_widget(all_tides: dict | None, moon_result: dict | None) -> None:
         "updated_at": n.isoformat(),
         "source": source,
         "today": today_tides,
+        "previous": previous,
         "forecast": forecast,
         "week": week,
         # 一覧に添える潮回り。当日の欄と同じ月齢カレンダー（NASA 由来）から引く。

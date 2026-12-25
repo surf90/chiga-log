@@ -296,6 +296,20 @@ class TestBuildTideWidget(unittest.TestCase):
         self.assertEqual(list(result["week"]), [k for k in keys[1:9] if k != keys[4]])
         self.assertEqual(list(result["forecast"]), keys[:3])
 
+    def test_previous_is_last_tide_of_yesterday(self):
+        """グラフの 0:00 から描くため、前日最後の1件だけを別枠で持つ。"""
+        n = extract_daily_data.now_jst()
+        yesterday, today = [(n + extract_daily_data.timedelta(days=i)).strftime("%Y-%m-%d") for i in (-1, 0)]
+        tides = {
+            k: [{"time": f"{k}T{h}:00:00+09:00", "type": "low", "height": 0.5} for h in ("03", "21")]
+            for k in (yesterday, today)
+        }
+        result, _ = self._build(tides)
+        self.assertEqual(result["previous"], tides[yesterday][-1:])
+        self.assertNotIn(yesterday, result["forecast"])
+        del tides[yesterday]
+        self.assertEqual(self._build(tides)[0]["previous"], [])
+
     def test_week_types_follow_week_days(self):
         """week_types は week にある日の潮回りだけを持つ。"""
         n = extract_daily_data.now_jst()

@@ -40,7 +40,7 @@ let chartScrollSynced = false;
 let windForecastRange = "";
 // 風予報バーの固定上限(m/s)。行ごとの最大値で正規化すると行同士を比較できない。
 const WIND_BAR_MAX_MS = 15;
-// 波グラフの描画元データ。潮汐が後着でx軸原点を確定させた場合に、
+// 波グラフの描画元データ。日付をまたいで原点が動いた場合に、
 // 同じ原点で描き直すため保持する（下の drawTideChart 参照）。
 let waveChartData = null;
 
@@ -703,9 +703,9 @@ const stickyYAxisPlugin = {
     if (!scroller) return;
     const maxScroll = scroller.scrollWidth - scroller.clientWidth;
     if (maxScroll <= 0) return;
-    const bg =
-      getComputedStyle(chart.canvas).getPropertyValue("--box-bg").trim() ||
-      "#ffffff";
+    // 帯の色は白・灰色・画面幅で変わるため、載っている面の実際の色で塗る。
+    const box = chart.canvas.closest(".weather-box");
+    const bg = (box && getComputedStyle(box).backgroundColor) || "#ffffff";
     Object.values(chart.scales).forEach((scale) => {
       if (scale.axis !== "y" || scale.options.display === false) return;
       const dx =
@@ -826,6 +826,16 @@ function whenChartReady() {
     else window.addEventListener("load", failIfMissing, { once: true });
   }).then(() => _updateChartsTheme(_prefersDark));
   return _chartReady;
+}
+
+/**
+ * 潮汐・波グラフ共通の左端（JST の今日 0:00）。最初の干満を左端にすると、
+ * 未明はそれより前になり「いま」の線も潮の動きも画面に出ない。
+ */
+function chartDayStartMs() {
+  return (
+    Math.floor((Date.now() + JST_OFFSET_MS) / DAY_MS) * DAY_MS - JST_OFFSET_MS
+  );
 }
 
 function buildChartXTicks(xMin, xMax) {
@@ -1142,7 +1152,8 @@ async function fetchTideExtremes(force = false) {
     const allTides = Object.values(forecastDays).flat();
 
     if (allTides.length > 0) {
-      displayTideData(todayTides, allTides);
+      // 前日最後の干満は、0:00 から今日最初の干満までの線を引くためだけに使う。
+      displayTideData(todayTides, [...(data.previous || []), ...allTides]);
       renderTideWeek(data.week, dayKey, data.week_types);
       updateTideSource(data.source || "気象庁");
       markStale("tide-stale", pickTimestamp(data), FRESHNESS.tide);
@@ -1250,6 +1261,13 @@ function drawTideChart(extremes, hasHeightData) {
   // 要素欠落時に例外を投げるとグローバルエラー境界が全面エラーへ倒すため、
   // 描画対象が無ければ静かに諦める（テキストの満潮・干潮は既に描画済み）。
   if (!chartContainer || !canvas || !extremes.length) return;
+  extremes.sort((a, b) => a.timeMs - b.timeMs);
+  const dayStart = chartDayStartMs();
+  // 日次更新が何日も止まり今日以降の干満が無ければ、空の枠を出さない。
+  if (extremes[extremes.length - 1].timeMs < dayStart) {
+    chartContainer.style.display = "none";
+    return;
+  }
   chartContainer.style.display = "block";
   setChartContainerWidth("tide-chart-container", CHART_TOTAL_PX);
 
@@ -1257,13 +1275,10 @@ function drawTideChart(extremes, hasHeightData) {
   canvas.height = 134;
   const ctx = canvas.getContext("2d");
 
-  extremes.sort((a, b) => a.timeMs - b.timeMs);
-  // 潮汐と波は Promise.allSettled で並行取得するため到着順が不定。波が先着
-  // した場合、波グラフは暫定原点(当日4時)で軸を作っている。ここで原点が
-  // 動くと、scrollLeft を同期している2つのグラフの時刻軸がずれるため、
-  // ずれた場合だけ波グラフを同じ原点で描き直す。
+  // 左端は波グラフと同じ「今日 0:00」。再取得が日付をまたいで波が前日の
+  // 原点で描かれていた場合だけ、時刻軸がずれないよう波も描き直す。
   const prevXMin = chartXMin;
-  chartXMin = extremes[0].timeMs;
+  chartXMin = dayStart;
   const needWaveRedraw =
     waveChartInstance !== null &&
     waveChartData !== null &&
@@ -1396,10 +1411,9 @@ async function fetchWaveGuidance(force = false) {
 
     // ロケール文字列の再パース（実装依存でInvalid Dateになり得る）を避け、
     // JSTオフセット加算による日付算出で統一する。
-    // グラフのx軸は「当日最初の干満潮時刻」を原点に48時間ぶんなので、右端は
-    // 翌々日の未明まで伸びる。日付は CHART_DAYS+1 日ぶん丸ごと拾っておき、
-    // 実際の表示範囲での切り出しは drawWaveCombinedChart 側に任せる
-    // （原点が確定するのは潮汐の到着後のため）。
+    // グラフのx軸は今日 0:00 から48時間ぶん。右端まで線を届かせるため、日付は
+    // CHART_DAYS+1 日ぶん拾っておき、表示範囲での切り出しは
+    // drawWaveCombinedChart 側に任せる。
     const dateStrs = [];
     for (let i = 0; i <= CHART_DAYS; i++) {
       dateStrs.push(toJstDateStr(new Date(Date.now() + i * 86400000)));
@@ -1487,14 +1501,10 @@ function drawWaveCombinedChart(canvasId, existingInstance, data) {
     existingInstance = null;
   }
 
-  const todayJstStartMs =
-    Math.floor((Date.now() + JST_OFFSET_MS) / 86400000) * 86400000 -
-    JST_OFFSET_MS;
-  const xMin =
-    chartXMin !== null ? chartXMin : todayJstStartMs + 4 * 60 * 60 * 1000;
+  const xMin = chartDayStartMs();
   // 潮汐取得が失敗した場合でも scrollChartsToNow() が波グラフを
   // 「今」へ寄せられるよう、共有の基準時刻を確定させる。
-  if (chartXMin === null) chartXMin = xMin;
+  chartXMin = xMin;
   const xMax = xMin + CHART_DAYS * 24 * 60 * 60 * 1000;
 
   // 表示範囲で切り出す。ガイダンスは3時間刻みなので前後1コマぶんを含めて
@@ -1762,6 +1772,9 @@ async function fetchJmaWarning(force = false) {
     }
     if (!res.ok) throw new Error("warning_chigasaki.json fetch failed");
     const data = await res.json();
+    // 配列が無い応答を「警報なし」と読ませない（三原則1）。
+    if (!Array.isArray(data?.warnings))
+      throw new Error("warnings is missing in the response");
 
     const listEl = document.getElementById("jma-warning-list");
     const warningBox = document.getElementById("jma-warning-box");
@@ -1769,7 +1782,7 @@ async function fetchJmaWarning(force = false) {
     if (!listEl || !warningBox || !floatingBar) return;
     listEl.innerHTML = "";
 
-    const activeWarnings = (data.warnings ?? []).filter((w) => w && w.name);
+    const activeWarnings = data.warnings.filter((w) => w && w.name);
 
     // ライブ API が落ちて古いスナップショットに頼っている場合、「警報なし」と断定しない
     // （三原則1: 取得失敗を「異常なし」と誤読させない）。
@@ -2236,10 +2249,22 @@ async function fetchJmaForecast(force = false) {
     const todayMax = findTemp(nowJstDate, "09");
     const tempMax = todayMax ?? findTemp(tomorrowJstDate, "09");
     const maxIsTomorrow = todayMax == null && tempMax != null;
-    const todayMinRaw = findTemp(nowJstDate, "00");
+    // 5時・11時発表の「今日00時」の枠は最低気温ではなく、今日の最高気温
+    // （日中の最高と同じか高い値）が入る。並びが「09時→00時」ならこの枠なので
+    // 最低として使わない（「7℃ / 10℃」と逆転していた）。前日17時発表は
+    // 「00時→09時」の順で、00時が本当の最低気温。
+    const tempSlot = (hour) =>
+      (timeSeries2.timeDefines || []).findIndex((t) =>
+        t.startsWith(`${nowJstDate}T${hour}:`),
+      );
+    const maxSlot = tempSlot("09");
+    const todayMin =
+      maxSlot >= 0 && maxSlot < tempSlot("00")
+        ? null
+        : findTemp(nowJstDate, "00");
     const tomorrowMin = findTemp(tomorrowJstDate, "00");
-    const minIsToday = todayMinRaw != null && todayMinRaw !== tempMax;
-    const tempMin = minIsToday ? todayMinRaw : (tomorrowMin ?? todayMinRaw);
+    const minIsToday = todayMin != null;
+    const tempMin = todayMin ?? tomorrowMin;
     const minIsTomorrow = !minIsToday && tomorrowMin != null;
     const tempText = `${tempMax ?? "--"}℃ / ${tempMin ?? "--"}℃`;
     document.getElementById("jma-temp").textContent =

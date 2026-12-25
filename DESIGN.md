@@ -167,9 +167,10 @@ font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
 - タイドグラフは日の入り〜翌日の出を `--chart-night`（Light `rgba(20,36,48,0.055)`／Dark `rgba(0,0,0,0.28)`）で薄く塗る（`nightShadePlugin`、データ線より先に描く）。日の出・日の入りは端末内の計算値（`sunTimes()`、国立天文台の暦と1分程度の差）。
 
 - **横スクロール**: 2日分（`CHART_DAYS=2` × `PX_PER_HOUR=14` = 672px）を `.chart-scroll` の横スクロールで見せる。潮汐と波のスクロール位置は相互に同期する。
+- **左端**: 潮汐・波とも JST の今日 0:00（`chartDayStartMs()`）。未明でも「いま」の線が出る。0:00 から最初の干満までの線は `tide_widget.json` の `previous`（前日最後の干満）から引く。
 - **初期位置**: 読み込み時は「今」の少し手前（`now - 80px`）へ寄せ、画面の大半を今後の予測に使う。`display:none` の状態では `scrollLeft` 代入が無効になるため、`#weather-content` を表示した後に `requestAnimationFrame` で寄せ直す。
 - **現在時刻ライン**: `nowLinePlugin` がオレンジ（`#ff6600`, `globalAlpha:0.35`）の縦帯を描く。
-- **Y軸の固定表示**: `stickyYAxisPlugin` が、スクロール量ぶん平行移動した位置に軸幅ぶんの下地（`--box-bg`）をキャンバス全高で塗り、Chart.js の scale を再描画する。左軸（潮位 m・波高 m）は表示領域の左端、右軸（周期 秒）は右端へ貼り付く。スクロール中は `requestAnimationFrame` で1フレーム1回に間引いて再描画する。下地はキャンバス端まで塗る（左軸は 0〜軸右端、右軸は軸左端〜キャンバス右端。Chart.js が点の半径ぶん取る余白から端の点がはみ出して見えるのを防ぐ）。
+- **Y軸の固定表示**: `stickyYAxisPlugin` が、スクロール量ぶん平行移動した位置に軸幅ぶんの下地（載っている `.weather-box` の背景色。スマホの波は灰色の帯）をキャンバス全高で塗り、Chart.js の scale を再描画する。左軸（潮位 m・波高 m）は表示領域の左端、右軸（周期 秒）は右端へ貼り付く。スクロール中は `requestAnimationFrame` で1フレーム1回に間引いて再描画する。下地はキャンバス端まで塗る（左軸は 0〜軸右端、右軸は軸左端〜キャンバス右端。Chart.js が点の半径ぶん取る余白から端の点がはみ出して見えるのを防ぐ）。
 - **軸に一部隠れたX軸ラベル**は `hideCutXLabels` がラベル帯（軸線の 2px 下から）だけ塗って丸ごと隠す（「13:00」の頭が欠けて「3:00」と誤読されるのを防ぐ）。軸の描画より先に塗る（後だと軸最下段の目盛り文字が欠ける）。
 - **描画順とツールチップ**: `nowLinePlugin`・`stickyYAxisPlugin` は `afterDatasetsDraw` で描く（`afterDraw` だと組み込みツールチップの後になり、貼り付けた周期軸がツールチップを塗りつぶす）。ツールチップの左右は `tooltipXAlignInView` が表示領域基準で決める（点が表示領域の右半分なら左側へ出す）。
 - **右端フェード**: `.chart-scroll` に `mask-image` を当て、右端20pxを不透明度 `0.45` まで落として「横に続きがある」ことを示す（モバイルはスクロールバーが出ないため）。固定表示の周期軸が重なるので、完全な透明までは落とさない。

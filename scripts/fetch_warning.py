@@ -37,8 +37,19 @@ def extract_chigasaki(feed: dict) -> list[dict]:
 
 
 def is_valid_feed(feed) -> bool:
-    """VPWS50フィードが想定構造（dict かつ itemArea4 が配列）か検証する。"""
-    return isinstance(feed, dict) and isinstance(feed.get("itemArea4"), list)
+    """VPWS50フィードが想定構造で、茅ヶ崎市の項目を含むか検証する。
+
+    発表が無い市も ``kind: []`` で必ず載る。項目ごと無いのは地域コードの変更や
+    欠落なので、「警報なし」とみなさず失敗扱いにする。
+    """
+    if not isinstance(feed, dict) or not isinstance(feed.get("itemArea4"), list):
+        return False
+    return any(
+        isinstance(item, dict)
+        and (item.get("area") or {}).get("code") == CHIGASAKI_CODE
+        and isinstance(item.get("kind"), list)
+        for item in feed["itemArea4"]
+    )
 
 
 def main() -> None:
