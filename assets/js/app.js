@@ -2359,6 +2359,21 @@ function windBarPercent(v) {
   return Math.min(100, Math.round((n / WIND_BAR_MAX_MS) * 100));
 }
 
+/**
+ * 平均を下回る最大風速は「値なし」（null）にする。
+ * Open-Meteo の既定では平均が気象庁モデル、最大は別モデルの値で補われ、
+ * 最大が平均より小さくなる時刻がある（2026-12-28 実測: 平均9.2・最大5.9）。
+ * そのまま出すと風を実際より弱く読ませるため、描かない（三原則1）。
+ * @param {number|null|undefined} gust m/s
+ * @param {number|null|undefined} speed m/s
+ * @returns {number|null}
+ */
+function validGust(gust, speed) {
+  if (gust == null || !Number.isFinite(Number(gust))) return null;
+  if (speed != null && Number(gust) < Number(speed)) return null;
+  return Number(gust);
+}
+
 function createWindRow({ time, dir, deg, speed, gust }) {
   const row = document.createElement("div");
   row.className = "wind-row";
@@ -2457,7 +2472,8 @@ function summarizeWind(entries) {
   if (speeds.length === 0) return null;
   const maxAvg = Math.max(...speeds);
   const gusts = nums("gust");
-  const maxGust = gusts.length ? Math.max(...gusts) : null;
+  // 最大が一部の時間にしか無いと、残りの最大が平均の最大を下回ることがある。
+  const maxGust = gusts.length ? validGust(Math.max(...gusts), maxAvg) : null;
   // 向きは件数の多い分類（同数なら先頭の時間を優先）。
   const counts = new Map();
   head.forEach((e) => {
@@ -2615,6 +2631,7 @@ async function fetchWindForecast(force = false) {
     const allTs = [];
     const items = (data.items || [])
       .map((item) => {
+        const gust = validGust(item.wind_gust_ms, item.wind_speed_ms);
         // item.time は TZ無しISO（例: "2026-06-03T00:00"）。JST固定で解釈する。
         const dt = new Date(parseJstIso(item.time) ?? NaN);
         if (Number.isFinite(dt.getTime())) allTs.push(dt.getTime());
@@ -2641,10 +2658,7 @@ async function fetchWindForecast(force = false) {
             item.wind_speed_ms != null
               ? Number(item.wind_speed_ms).toFixed(1)
               : null,
-          gust:
-            item.wind_gust_ms != null
-              ? Number(item.wind_gust_ms).toFixed(1)
-              : null,
+          gust: gust != null ? gust.toFixed(1) : null,
         };
       })
       // 24時間先までの日中（4-23時）を出す。当日に限ると夕方以降は残りが

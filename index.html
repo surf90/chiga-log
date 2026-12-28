@@ -269,7 +269,7 @@ lang: ja
          Stale-While-Revalidate で返すため、据え置くと再訪1回目は「新しい HTML ＋
          古い JS」になり、追加したボタンが動かない（v3: 英語切替で実際に発生）。
          sw.js の ASSETS と CACHE_NAME、404.html の style.min.css も合わせて更新する。 -->
-    <script src="{{ site.baseurl }}/assets/js/app.min.js?v=9" defer></script>
+    <script src="{{ site.baseurl }}/assets/js/app.min.js?v=10" defer></script>
     <script
       src="{{ site.baseurl }}/assets/js/sw-register.js?v=2"
       data-sw-url="{{ site.baseurl }}/sw.js"
@@ -866,7 +866,7 @@ lang: ja
                 </div>
                 <p class="note">
                   ※{{ site.data.site.location.display_name
-                  }}付近の予測値です。局所風とは異なる場合があります。
+                  }}付近の予測値です。局所風とは異なる場合があります。最大は平均と別の予報モデルの値で、平均を下回る時刻は表示しません。
                 </p>
               </div>
 
