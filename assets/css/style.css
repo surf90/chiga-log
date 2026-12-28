@@ -258,7 +258,7 @@ header {
   flex-direction: column;
 }
 h1 .title-sub {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--text-sub);
@@ -354,7 +354,7 @@ html[lang="en"] .hero-card-jp {
   align-items: center;
   justify-content: center;
   margin-top: 3px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   line-height: 1.3;
   color: var(--text-sub);
@@ -900,7 +900,7 @@ body.has-floating-alert #refresh-toast {
   align-items: center;
   gap: 2px;
   margin-top: 4px;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-main);
   white-space: nowrap;
 }
@@ -983,7 +983,7 @@ body.has-floating-alert #refresh-toast {
   align-items: center;
   justify-content: flex-start;
   border-left: 1px dashed var(--line);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--text-sub);
   letter-spacing: 0.2em;
@@ -1135,10 +1135,6 @@ p.note {
   line-height: 1.45;
   /* 最終行に1〜2文字だけ残る「取り残し」を避ける（非対応ブラウザは無視） */
   text-wrap: pretty;
-}
-/* 注釈内の括弧書きなど補足的な文字はさらに小さく */
-p.note .note-fine {
-  font-size: 0.85em;
 }
 p.note a {
   color: var(--text-sub);
@@ -1312,8 +1308,9 @@ p.note strong a {
   list-style: none;
 }
 .footer-family-links a {
-  display: inline-block;
-  padding: 4px 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .footer-family-note {
   margin: 2px 0 0;
@@ -1738,8 +1735,10 @@ html[lang="en"] .current-time:empty::before {
   background: none;
   border: 0;
   font: inherit;
+  /* 押せる高さ 44px を、負マージンで見た目の行間を変えずに確保する */
+  min-height: 44px;
   padding: 8px 6px;
-  margin: -8px -6px;
+  margin: -12px -6px;
   border-radius: var(--radius-xs);
   transition:
     opacity 0.2s,
@@ -1871,7 +1870,7 @@ html[lang="en"] .current-time:empty::before {
     font-size: 0.92rem;
   }
   .site-bar-area {
-    font-size: 10px;
+    font-size: 11px;
     max-width: 55vw;
   }
   .hero-cards {
@@ -1882,14 +1881,14 @@ html[lang="en"] .current-time:empty::before {
     padding: 10px 2px 8px;
   }
   .hero-card-label {
-    font-size: 10px;
+    font-size: 11px;
     gap: 3px;
   }
   .hero-card-value {
     font-size: 1.3rem;
   }
   .hero-card-unit {
-    font-size: 10px;
+    font-size: 11px;
     margin-left: 1px;
   }
   .weather-box {
