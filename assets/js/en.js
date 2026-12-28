@@ -365,8 +365,9 @@
     [/^気象庁の潮位表（(.+)）$/, (m) => `JMA tide table (${place(m[1])})`],
     [/^アメダス（(.+)）$/, (m) => `AMeDAS (${place(m[1])})`],
     [
-      /^※(.+)付近の予測値です。局所風とは異なる場合があります。$/,
-      (m) => `* Forecast near ${place(m[1])}. Local winds may differ.`,
+      /^※(.+)付近の予測値です。局所風とは異なる場合があります。最大は平均と別の予報モデルの値で、平均を下回る時刻は表示しません。$/,
+      (m) =>
+        `* Forecast near ${place(m[1])}. Local winds may differ. Gusts come from a different model than the average and are hidden when lower than it.`,
     ],
     // グラフのツールチップ
     [/^波高（海域最大）: (.+)$/, (m) => `Wave height (area max): ${m[1]}`],

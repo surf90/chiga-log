@@ -547,6 +547,43 @@ test("a row without gust data stops the bar at the average", async () => {
   assert.equal(gustEl.children.length, 0);
 });
 
+test("a gust below the average is treated as missing", async () => {
+  // 平均と最大は別モデルの値で、逆転することがある（2026-12-28 実測）。
+  const { context, getElementById } = buildContext({
+    fetchImpl: async () =>
+      jsonResponse({
+        updated_at: "2026-08-29T10:00:00+09:00",
+        items: [
+          { time: "2026-08-29T11:00", wind_speed_ms: 9.2, wind_gust_ms: 5.9 },
+          { time: "2026-08-29T12:00", wind_speed_ms: 6.0, wind_gust_ms: 6.0 },
+        ],
+      }),
+  });
+  await vm.runInContext("fetchWindForecast()", context);
+
+  const [low, equal] = getElementById("wind-forecast-list").children;
+  const gustOf = (row) => row.children.find((c) => c.className === "wind-gust");
+  assert.equal(gustOf(low).children.length, 0);
+  assert.equal(low.style._props["--g"], low.style._props["--w"]);
+  // 同じ値は逆転ではないので出す。
+  assert.notEqual(gustOf(equal).children.length, 0);
+});
+
+test("wind summary omits a maximum below the average", () => {
+  const { context } = buildContext();
+  const text = (entries) =>
+    vm.runInContext(`summarizeWind(${JSON.stringify(entries)}).text`, context);
+  assert.equal(text([{ deg: 0, speed: "9.2", gust: null }]), "平均9m/s台");
+  // 強い時間の最大が欠け、弱い時間の最大だけ残った場合も逆転させない。
+  assert.equal(
+    text([
+      { deg: 0, speed: "9.2", gust: null },
+      { deg: 0, speed: "4.0", gust: "6.0" },
+    ]),
+    "平均9m/s台",
+  );
+});
+
 // ─── 警告閾値とライブ取得トリガの分離 ─────────────────────────
 test("a 1-hour-old observation triggers a live fetch but shows no warning", async () => {
   // 45分超なので取り直しには行くが、2時間以内なので警告は出さない。
