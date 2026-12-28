@@ -95,17 +95,17 @@ font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
 
 ### サイズ・ウェイト階層（実測）
 
-| Role               | Size        | Weight  | 備考                                                         |
-| ------------------ | ----------- | ------- | ------------------------------------------------------------ |
-| ロゴ「ちがログ」   | 1.5rem      | 900     | 墨の単色（`max-width:420px` で 1.35rem）                     |
-| キャッチコピー     | 16px        | 800     | 墨・左寄せ                                                   |
-| 数値タイル         | 1.45rem     | 800     | PC は 2.5rem                                                 |
-| セクション見出し   | 22px        | 800     | 日本語見出し（`.weather-box h2`）                            |
-| 英字の小見出し     | 12px        | 700     | `.section-label`。ブランド青、先頭だけ大文字（Tide 等）      |
-| データ行の見出し   | 16px        | 400     | 均等割りのスペース・コロンは付けない（「気温」「天気」）     |
-| データ行の値       | 15px        | 700     | 既定は右寄せ。長文で折り返す天気（`#jma-weather`）のみ左寄せ |
-| 本文               | 15px (body) | 400     | 既定                                                         |
-| 補足・キャプション | 11px        | 400/700 | 単位・注記（等幅多用、小型端末の可読性確保のため最小11px）   |
+| Role               | Size        | Weight  | 備考                                                                                       |
+| ------------------ | ----------- | ------- | ------------------------------------------------------------------------------------------ |
+| ロゴ「ちがログ」   | 1.5rem      | 900     | 墨の単色（`max-width:420px` で 1.35rem）                                                   |
+| キャッチコピー     | 16px        | 800     | 墨・左寄せ                                                                                 |
+| 数値タイル         | 1.45rem     | 800     | PC は 2.5rem                                                                               |
+| セクション見出し   | 22px        | 800     | 日本語見出し（`.weather-box h2`）                                                          |
+| 英字の小見出し     | 12px        | 700     | `.section-label`。ブランド青、先頭だけ大文字（Tide 等）                                    |
+| データ行の見出し   | 16px        | 400     | 均等割りのスペース・コロンは付けない（「気温」「天気」）                                   |
+| データ行の値       | 15px        | 700     | 既定は右寄せ。長文で折り返す天気（`#jma-weather`）のみ左寄せ                               |
+| 本文               | 15px (body) | 400     | 既定                                                                                       |
+| 補足・キャプション | 11px        | 400/700 | 単位・注記（等幅多用、小型端末の可読性確保のため最小11px。`max-width:420px` でも下げない） |
 
 ---
 
@@ -137,7 +137,7 @@ font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
 ### カード / ボックス
 
 - 数値タイル（`.hero-card`）: 白い平らな面（影・枠・グラデなし）、`border-radius:var(--radius-lg)`、4枚を1行（`repeat(4,1fr)`・gap 6px、`max-width:420px` で 5px、PC 12px で左寄せの大きめ）。**1枚目（波高）だけ `#006fc0` 塗り・白文字**、他は白地。ラベルは「Wave 波高」形式（英字＋`.hero-card-jp` の日本語、11px・700・ブランド青。アイコンは出さない）。英語表示では `.hero-card-jp` を隠す。
-- 数値タイルの補足行 `.hero-card-sub`（10px・500・`--text-sub`、波高タイルは白・1行で省略）: 4枚とも1行持たせて高さと数値の位置をそろえる。WAVE・SEA＝「沿岸の予測」（波高グラフの「海域最大」と区別するため）、AIR＝「辻堂の実測」／Open-Meteo 代替時「予測値」、WIND＝風向の矢印（`.wind-arrow` と同形を `currentColor` で 11px）＋16方位。矢印は風下を指し、向きの変化は `0.5s` で回す。
+- 数値タイルの補足行 `.hero-card-sub`（11px・500・`--text-sub`、波高タイルは白・1行で省略）: 4枚とも1行持たせて高さと数値の位置をそろえる。WAVE・SEA＝「沿岸の予測」（波高グラフの「海域最大」と区別するため）、AIR＝「辻堂の実測」／Open-Meteo 代替時「予測値」、WIND＝風向の矢印（`.wind-arrow` と同形を `currentColor` で 11px）＋16方位。矢印は風下を指し、向きの変化は `0.5s` で回す。
 - セクション（`.weather-box`）:
   - スマホ: 全幅の帯。`padding:26px 20px 48px`（`max-width:420px` で `24px 16px 46px`）・`border-radius:32px 32px 0 0`・`margin-top:-24px` で前の帯に重ねる。交互の色は HTML の `band-alt` クラスで付ける（PC の2列と1列表示で並び順が変わるため `:nth-child` では決めない）。注意報・警報が出ている帯（`.warning-active`）は `--warning-bg`。
   - PC: `.board .weather-box` を白い面（`border-radius:28px`・`padding:26px 30px 22px`・`margin:0`）にし、列内は `gap:20px`。
@@ -158,7 +158,7 @@ font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
 - 開閉ボタン（`.toggle-btn`）: 枠・背景なしの文字リンク風（14px/700・`color:var(--brand)`・`min-height:44px`、hover で下線）。`<button>` のまま。
 - 全ボタン共通: `touch-action:manipulation`・`-webkit-tap-highlight-color:transparent`。`:hover` スタイルは必ず `@media (hover: hover)` 内に置く（タッチ端末でタップ後にホバー状態が残るのを防ぐ）。押下時は `:active`（`scale(0.97〜0.98)` または opacity 低下）、キーボード時は `:focus-visible`（2px アウトライン）で必ずフィードバックする。
 - 英語表示の切替（`.lang-toggle`、フッター内）: 英語表示は「おまけ」（CLAUDE.md「英語表示（おまけ）の扱い」）。日本語版のデザインを英語のために変えない。目立たせない。背景透明 / `1px solid var(--hairline)` / `color:var(--text-sub)` / `border-radius:var(--radius-xs)` / `min-height:44px` / `font-size:12px` / 中央寄せ（`align-self:center`）。英語表示時は en.js が文言を「日本語」に変える。英語表示用のスタイルは持たない（自由文の非表示は en.js が要素のインラインスタイルで行う）。
-- タップターゲット: `.toggle-btn` / `#toast` / `.current-time` は `min-height:44px`。`.wave-legend-item`（グラフ凡例トグル、`<button aria-pressed>`）は padding＋負マージンでヒット領域を拡張。
+- タップターゲット: `.toggle-btn` / `#toast` / `.current-time` は `min-height:44px`。`.wave-legend-item`（グラフ凡例トグル、`<button aria-pressed>`）も `min-height:44px`（負マージンで行間は変えない）。フッターの関連サイトのリンク（`.footer-family-links a`）も `min-height:44px`。
 - セクションへのスクロール移動先（`.weather-box`）は `scroll-margin-top:56px` でサイトバー下に余白を確保。
 - 「更新日時」ボタン（`.current-time`）はヘッダー右上の白いピル（11px・`--text-main`、右端に `--brand` の更新アイコン）。文言は字数を節約して「更新 12月17日(木) 19:04」（「更新日時:」とは書かない）。押すと手動更新。データが古いとき（`.is-stale`）は文字とアイコンを `--warning-border` にする。`#current-time` の「更新中」文言は app.js の判定に使うため変えない（en.js でも訳さない）。
 
