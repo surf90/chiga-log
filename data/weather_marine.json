@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T09:01:05.054714+09:00",
+  "updated_at": "2026-12-30T09:14:48.011316+09:00",
   "current_weather": {
     "time": "2026-12-30T09:00+09:00",
     "temperature": 5.3,
@@ -9,7 +9,7 @@
   "marine": {
     "latitude": 35.25,
     "longitude": 139.41669,
-    "generationtime_ms": 0.08726119995117188,
+    "generationtime_ms": 0.10180473327636719,
     "utc_offset_seconds": 32400,
     "timezone": "Asia/Tokyo",
     "timezone_abbreviation": "GMT+9",
@@ -23,7 +23,7 @@
     "current": {
       "time": "2026-12-30T09:00+09:00",
       "interval": 900,
-      "wave_height": 0.42,
+      "wave_height": 0.44,
       "sea_surface_temperature": 17.7
     },
     "hourly_units": {
@@ -83,26 +83,26 @@
         "2026-12-31T23:00+09:00"
       ],
       "wave_height": [
+        0.7,
+        0.68,
+        0.64,
+        0.62,
+        0.6,
         0.58,
         0.56,
         0.52,
-        0.5,
-        0.5,
         0.48,
-        0.48,
-        0.46,
         0.44,
+        0.42,
         0.42,
         0.4,
         0.4,
         0.38,
         0.38,
+        0.38,
         0.36,
         0.36,
         0.36,
-        0.34,
-        0.34,
-        0.34,
         0.34,
         0.34,
         0.36,
@@ -111,10 +111,10 @@
         0.38,
         0.4,
         0.4,
-        0.4,
         0.38,
-        0.38,
-        0.38,
+        0.36,
+        0.34,
+        0.34,
         0.36,
         0.36,
         0.34,
@@ -130,7 +130,7 @@
         0.3,
         0.3,
         0.3,
-        0.3
+        0.32
       ],
       "sea_surface_temperature": [
         17.8,
@@ -185,12 +185,12 @@
     }
   },
   "jma_amedas": {
-    "observed_at": "2026-12-30T08:50:00+09:00",
+    "observed_at": "2026-12-30T09:00:00+09:00",
     "amedas_code": "46141",
-    "temp": 4.8,
-    "wind": 3.6,
-    "windDirection": 2,
-    "humidity": 54,
+    "temp": 5.1,
+    "wind": 2.8,
+    "windDirection": 1,
+    "humidity": 53,
     "precipitation1h": 0.0
   }
 }
