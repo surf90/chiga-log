@@ -142,7 +142,8 @@ class TestExtractMoonToday(unittest.TestCase):
 
     def test_writes_tide_calendar_for_stale_data_fallback(self):
         """日次更新が遅れても翌日の潮回りをNASA値から参照できるようにする。"""
-        n = extract_daily_data.now_jst()
+        # NASA のモックは当日と翌日が同じ年間ファイルに入る想定。
+        n = extract_daily_data.datetime(2026, 10, 14, tzinfo=extract_daily_data.JST)
         year_start = extract_daily_data.datetime(n.year, 1, 1, tzinfo=extract_daily_data.timezone.utc)
         target = extract_daily_data.datetime(n.year, n.month, n.day, 3, tzinfo=extract_daily_data.timezone.utc)
         idx = int((target - year_start).total_seconds() / 3600)
@@ -155,8 +156,10 @@ class TestExtractMoonToday(unittest.TestCase):
                 "phase": 80.0,
             }
 
-        with mock.patch.object(extract_daily_data, "load_json", return_value=moon_data), mock.patch.object(
-            extract_daily_data, "save_json"
+        with (
+            mock.patch.object(extract_daily_data, "now_jst", return_value=n),
+            mock.patch.object(extract_daily_data, "load_json", return_value=moon_data),
+            mock.patch.object(extract_daily_data, "save_json"),
         ):
             result = extract_moon_today()
 
