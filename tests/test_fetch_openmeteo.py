@@ -158,7 +158,8 @@ def test_carry_forward_returns_none_when_no_previous(monkeypatch):
 def test_fetch_marine_uses_hourly_url_first(monkeypatch):
     called = []
 
-    def fake(url):
+    def fake(url, *, backoff):
+        assert backoff == (5, 15)
         called.append(url)
         return {"current": {}, "hourly": {}}
 
@@ -172,7 +173,8 @@ def test_fetch_marine_falls_back_to_current_only(monkeypatch):
     """hourly が弾かれても current だけは取得を続ける（更新停止を防ぐ）。"""
     called = []
 
-    def fake(url):
+    def fake(url, *, backoff):
+        assert backoff == (5, 15)
         called.append(url)
         return None if url == fetch_openmeteo.MARINE_URL else {"current": {}}
 
@@ -185,7 +187,7 @@ def test_fetch_marine_falls_back_to_current_only(monkeypatch):
 
 
 def test_fetch_marine_returns_none_when_both_fail(monkeypatch):
-    monkeypatch.setattr(fetch_openmeteo, "http_get_json", lambda url: None)
+    monkeypatch.setattr(fetch_openmeteo, "http_get_json", lambda url, *, backoff: None)
     assert fetch_marine() is None
 
 
@@ -226,6 +228,10 @@ def _run_main(tmp_path, monkeypatch, *, weather, marine, amedas, wind, prev=None
 AMEDAS = {"observed_at": "2026-10-14T20:10:00+09:00", "temp": 23.4}
 WEATHER = {"current": {"time": "2026-10-14T20:15", "temperature_2m": 23.0, "wind_speed_10m": 4.1, "wind_direction_10m": 350}}
 MARINE = {"current": {"time": "2026-10-14T20:15", "wave_height": 0.7}}
+PREV_MARINE = {
+    "current": {"time": "2026-10-14T17:00+09:00", "wave_height": 0.5},
+    "hourly": {"time": ["2026-10-14T21:00+09:00"], "wave_height": [0.6]},
+}
 WIND = {"hourly": {"time": ["2026-10-14T21:00"], "wind_speed_10m": [3.0]}}
 
 
@@ -237,15 +243,48 @@ def test_main_saves_amedas_even_when_wind_forecast_fails(tmp_path, monkeypatch):
 
 
 def test_main_carries_previous_marine_when_marine_fails(tmp_path, monkeypatch):
-    prev_marine = {"current": {"time": "2026-10-14T17:00+09:00", "wave_height": 0.5}}
+    failed, out = _run_main(
+        tmp_path, monkeypatch, weather=WEATHER, marine=None, amedas=AMEDAS, wind=WIND,
+        prev={"marine": PREV_MARINE},
+    )
+    assert not failed
+    assert out["weather_marine"]["marine"] == {**PREV_MARINE, "stale": True}
+    assert out["wind_forecast"]["items"][0]["time"] == "2026-10-14T21:00+09:00"
+
+
+def test_main_fails_on_consecutive_marine_failure(tmp_path, monkeypatch):
+    prev_marine = {**PREV_MARINE, "stale": True}
     failed, out = _run_main(
         tmp_path, monkeypatch, weather=WEATHER, marine=None, amedas=AMEDAS, wind=WIND,
         prev={"marine": prev_marine},
     )
     assert failed
-    # 前回値は時刻ごと引き継ぐ（フロントは marine の time で鮮度判定する）
     assert out["weather_marine"]["marine"] == prev_marine
-    assert out["wind_forecast"]["items"][0]["time"] == "2026-10-14T21:00+09:00"
+    assert out["weather_marine"]["jma_amedas"] == AMEDAS
+
+
+def test_main_fails_on_marine_failure_without_previous(tmp_path, monkeypatch):
+    failed, out = _run_main(
+        tmp_path, monkeypatch, weather=WEATHER, marine=None, amedas=AMEDAS, wind=WIND,
+        prev={"marine": {}},
+    )
+    assert failed
+    assert out["weather_marine"]["marine"] == {}
+
+
+def test_main_clears_marine_stale_after_recovery(tmp_path, monkeypatch):
+    failed, out = _run_main(
+        tmp_path, monkeypatch, weather=WEATHER, marine=MARINE, amedas=AMEDAS, wind=WIND,
+        prev={"marine": {**PREV_MARINE, "stale": True}},
+    )
+    assert not failed
+    assert "stale" not in out["weather_marine"]["marine"]
+
+
+def test_main_marks_marine_stale_even_when_all_sources_fail(tmp_path, monkeypatch):
+    prev = {"updated_at": "2026-10-14T20:30:00+09:00", "marine": PREV_MARINE}
+    _, out = _run_main(tmp_path, monkeypatch, weather=None, marine=None, amedas=None, wind=None, prev=prev)
+    assert out["weather_marine"] == {**prev, "marine": {**PREV_MARINE, "stale": True}}
 
 
 def test_main_rejects_schema_change_as_failure(tmp_path, monkeypatch):
