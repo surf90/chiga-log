@@ -30,6 +30,7 @@ while ((attempt <= 3)); do
     # 熱中症や年次潮汐だけが競合しても、警報や月齢などの取得結果は残す。
     git restore --source=HEAD^ --staged --worktree -- "${conflicts[@]}"
     if git diff --cached --quiet HEAD^; then
+      git restore --source=HEAD --staged --worktree -- "${conflicts[@]}"
       echo "::notice::先行 run が同じデータを更新済みのため、この run の反映を省略します。"
       exit 0
     fi
