@@ -175,11 +175,12 @@ def fetch_marine() -> dict | None:
     hourly はフロントの鮮度対策のための追加情報であり、これが取れないことを
     理由に current まで落として更新を止めないための退避経路。
     """
-    marine = http_get_json(MARINE_URL)
+    # Marine API も forecast と同じ間隔で一時的な通信障害からの回復を待つ。
+    marine = http_get_json(MARINE_URL, backoff=FORECAST_BACKOFF)
     if marine is not None:
         return marine
     print("[warn] marine(hourly付き)の取得に失敗。currentのみで再試行します。")
-    return http_get_json(MARINE_URL_CURRENT_ONLY)
+    return http_get_json(MARINE_URL_CURRENT_ONLY, backoff=FORECAST_BACKOFF)
 
 
 def _to_current_weather(weather: dict) -> dict:
@@ -241,7 +242,7 @@ def main() -> None:
     更新されず、NOWカードが古いまま残った。欠けた部分は前回値を引き継ぐ
     （フロントの鮮度判定は updated_at ではなく各値自身の時刻＝観測時刻・
     marine の time 系列で行うため、引き継いだ値を新しいと誤読させない）。
-    1つでも失敗した場合は最後に異常終了し、Actions 上の失敗通知は維持する。
+    通知対象の失敗があれば、取得できたデータを保存した後に異常終了する。
     """
     print("Open-Meteo データの取得を開始します...")
 
@@ -255,7 +256,20 @@ def main() -> None:
     wind_fc = _validated(forecast, ["hourly"], "openmeteo.wind_forecast")
 
     prev_wm = load_json("data/weather_marine.json")
-    failed = [k for k, v in {"marine": marine}.items() if v is None]
+    prev = prev_wm if isinstance(prev_wm, dict) else {}
+    failed = []
+    prev_marine = prev.get("marine", {})
+    carried_marine = None
+    if marine is None:
+        # hourly は48時間分あり、フロントは各値の時刻で鮮度を判定する。
+        # forecast と同様に単発失敗は前回値で吸収し、連続失敗か前回値が
+        # 無い場合は Actions に通知する。
+        if isinstance(prev_marine, dict) and prev_marine.get("current"):
+            carried_marine = {**prev_marine, "stale": True}
+        if carried_marine is None or prev_marine.get("stale"):
+            failed.append("marine")
+        else:
+            print("[warn] Open-Meteo marine 取得失敗。前回値を引き継ぎます（単発のため失敗通知は保留）。")
     carried_cw = None
     if forecast is None:
         # 通信障害（TLS タイムアウト等）は単発なら前回値の引き継ぎで吸収する。
@@ -287,17 +301,19 @@ def main() -> None:
     updated_at = now_jst().isoformat()
 
     if weather is not None or marine is not None or fresh_amedas is not None:
-        prev = prev_wm if isinstance(prev_wm, dict) else {}
         save_json("data/weather_marine.json", {
             "updated_at": updated_at,
             "current_weather": (
                 _normalize_current_weather(_to_current_weather(weather))
                 if weather is not None else (carried_cw or prev.get("current_weather", {}))
             ),
-            "marine": _normalize_marine(marine) if marine is not None else prev.get("marine", {}),
+            "marine": _normalize_marine(marine) if marine is not None else (carried_marine or prev_marine),
             "jma_amedas": amedas,
         }, indent=2)
         print("保存完了: data/weather_marine.json")
+    elif carried_marine is not None and not prev_marine.get("stale"):
+        # 全ソース失敗時も次回の判定用に marine の印だけ保存し、時刻は据え置く。
+        save_json("data/weather_marine.json", {**prev, "marine": carried_marine}, indent=2)
     else:
         print("[warn] weather/marine/アメダスが全て取得失敗。weather_marine.json は更新しません。")
 
