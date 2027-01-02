@@ -1,15 +1,15 @@
 {
-  "updated_at": "2027-01-02T10:28:28.866806+09:00",
+  "updated_at": "2027-01-02T10:31:03.007200+09:00",
   "current_weather": {
-    "time": "2027-01-02T10:15+09:00",
-    "temperature": 7.6,
-    "windspeed": 8.83,
-    "winddirection": 250
+    "time": "2027-01-02T10:30+09:00",
+    "temperature": 7.8,
+    "windspeed": 8.93,
+    "winddirection": 248
   },
   "marine": {
     "latitude": 35.25,
     "longitude": 139.41669,
-    "generationtime_ms": 0.087738037109375,
+    "generationtime_ms": 0.11169910430908203,
     "utc_offset_seconds": 32400,
     "timezone": "Asia/Tokyo",
     "timezone_abbreviation": "GMT+9",
@@ -21,7 +21,7 @@
       "sea_surface_temperature": "°C"
     },
     "current": {
-      "time": "2027-01-02T10:15+09:00",
+      "time": "2027-01-02T10:30+09:00",
       "interval": 900,
       "wave_height": 1.58,
       "sea_surface_temperature": 17.5
